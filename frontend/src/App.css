@@ -1495,3 +1495,22 @@
 .file-button.secondary { color: var(--green); }
 .confirmation-actions { justify-content: flex-end; margin-top: 24px; }
 @media (max-width: 700px) { .toast { bottom: 82px; } }
+
+/* Herramientas de composición y conversación: accesibles también sin hover. */
+.notification-filters { display:flex; gap:10px; overflow-x:auto; padding:0 0 18px; }
+.notification-filters button { flex-shrink:0; }
+.composer-suggestions { position:relative; width:100%; }
+.composer-suggestions [role=listbox] { display:grid; border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-top:6px; }
+.composer-suggestions button { text-align:left; padding:10px 14px; background:transparent; color:inherit; }
+.composer-suggestions button[aria-selected=true] { background:var(--green); color:white; }
+.message-actions { display:flex; gap:8px; margin-top:6px; }
+.message-actions button { background:transparent; color:inherit; border:1px solid currentColor; border-radius:50%; min-width:32px; min-height:32px; }
+.message-menu { display:grid; gap:12px; max-height:55vh; overflow:auto; }
+.message-menu button { text-align:left; padding:12px; color:inherit; background:transparent; border:1px solid var(--border); border-radius:10px; }
+.message-menu .danger { color:#ce4343; }
+.message-reactions { display:flex; gap:5px; margin-top:6px; }
+.bubble blockquote { margin:0 0 8px; border-left:3px solid currentColor; padding:5px 10px; opacity:.8; }
+.reply-preview { padding:10px 18px; display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--border); }
+.message-form textarea { resize:none; min-height:48px; max-height:130px; flex:1; }
+.pinned-messages { padding:10px; border:1px solid var(--border); border-radius:10px; }
+.pinned-messages a { display:block; padding:6px; }

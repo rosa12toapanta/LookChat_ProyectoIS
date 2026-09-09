@@ -1,4 +1,6 @@
 import ContactSettings from "./ContactSettings";
+import MessageActions from "./MessageActions";
+import { isMessageNotice, noticeMatches } from "./notificationRules";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useStore } from "./useStore";
@@ -9,9 +11,12 @@ import { useAppearance } from "./useAppearance";
 import { ageAt } from "./reglas";
 // Presenta contactos permitidos y el historial de la conversación seleccionada.
 export function Messages() {
-  const { data, me, update, notify } = useStore(),
+  const { data, me, update, notify, saving, mode } = useStore(),
     [params, setParams] = useSearchParams(),
     [search, setSearch] = useState("");
+  const [reply, setReply] = useState(null);
+  const [draft, setDraft] = useState('');
+  const reading = useRef('');
   const end = useRef(null),
     id = params.get("usuario");
   const people = data.users.filter(
@@ -38,11 +43,18 @@ export function Messages() {
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
   }, [id, data.messages.length]);
+  const unreadIds = data.notifications.filter(n => n.to === me.id && n.from === id && !n.read && isMessageNotice(n)).map(n => n.id).join(',');
+  useEffect(() => {
+    if (!unreadIds || saving || !user || document.hidden || reading.current === unreadIds) return;
+    reading.current = unreadIds;
+    update(d => { d.notifications.filter(n => unreadIds.split(',').includes(n.id)).slice(0,100).forEach(n => { n.read=true; }); return d; });
+  }, [unreadIds, saving, id, user, update]);
+  useEffect(() => { setReply(null); setDraft(''); }, [id]);
   // Guarda el mensaje y limpia el borrador solo cuando se confirma la operación.
   async function send(e) {
     e.preventDefault();
     const form = e.currentTarget;
-    const text = new FormData(form).get("message").trim();
+    const text = draft.trim();
     if (!text || !user) return;
     if (
       await update((d) => {
@@ -52,12 +64,13 @@ export function Messages() {
           to: id,
           text,
           date: new Date().toISOString(),
+          replyTo: reply?.id || null,
         });
         notify(d, id, "te envió un mensaje.");
         return d;
       })
     )
-      form.reset();
+      { form.reset(); setDraft(''); setReply(null); }
   }
   return (
     <>
@@ -117,15 +130,19 @@ export function Messages() {
                 </Link>
               </header>
               <div className="message-list">
-                <p className="chat-note">
+                {mode === 'demo' && <p className="chat-note">
                   Mensajes de demostración guardados en este navegador.
-                </p>
+                </p>}
+                {messages.some(m => m.pinned && !m.unsent) && <details className="pinned-messages"><summary>Mensajes fijados</summary>{messages.filter(m => m.pinned && !m.unsent).map(m => <a key={m.id} href={`#message-${m.id}`}>{m.text}</a>)}</details>}
                 {messages.map((m) => (
                   <div
                     key={m.id}
+                    id={`message-${m.id}`}
                     className={`bubble ${m.from === me.id ? "mine" : ""}`}
                   >
-                    <p>{m.text}</p>
+                    {m.replyTo && <blockquote>{messages.find(x => x.id === m.replyTo)?.unsent ? 'Mensaje anulado' : messages.find(x => x.id === m.replyTo)?.text || 'Mensaje no disponible'}</blockquote>}
+                    {m.pinned && <small>Fijado</small>}
+                    <p>{m.unsent ? 'Mensaje anulado' : m.text}</p>
                     {m.postId && (
                       <Link to={`/publicacion/${m.postId}`}>
                         Ver publicación compartida →
@@ -137,6 +154,7 @@ export function Messages() {
                         minute: "2-digit",
                       })}
                     </small>
+                    <MessageActions message={m} onReply={setReply} />
                   </div>
                 ))}
                 {!messages.length && (
@@ -147,15 +165,21 @@ export function Messages() {
                 )}
                 <div ref={end} />
               </div>
-              <form className="message-form" onSubmit={send}>
-                <input
+              {reply && <div className="reply-preview">Respondiendo: {reply.text}<button type="button" aria-label="Cancelar respuesta" onClick={() => setReply(null)}>×</button></div>}
+              <form className="message-form" onSubmit={send} autoComplete="off">
+                <textarea
                   aria-label="Escribe un mensaje"
                   name="message"
+                  autoComplete="off"
+                  rows={1}
+                  value={draft}
+                  onChange={e => setDraft(e.target.value)}
+                  onKeyDown={e => { if(e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if(!saving) e.currentTarget.form.requestSubmit(); } }}
                   placeholder="Escribe un mensaje…"
                   required
                   maxLength={2000}
                 />
-                <button className="primary" aria-label="Enviar mensaje">
+                <button className="primary" aria-label="Enviar mensaje" disabled={saving || !draft.trim()}>
                   <Icon name="send" size={20} />
                 </button>
               </form>
@@ -174,9 +198,11 @@ export function Messages() {
 // Lista actividad personal y permite gestionar solicitudes de seguimiento.
 export function Notifications() {
   const { data, me, update } = useStore();
+  const [filter, setFilter] = useState('Todas');
   const items = data.notifications.filter(
     (n) =>
       n.to === me.id &&
+      noticeMatches(n, filter, me) &&
       !me.blocked.includes(n.from) &&
       !data.users.find((u) => u.id === n.from)?.blocked.includes(me.id),
   );
@@ -214,7 +240,8 @@ export function Notifications() {
           onClick={() =>
             update((d) => {
               d.notifications
-                .filter((n) => n.to === me.id)
+                .filter((n) => n.to === me.id && !isMessageNotice(n))
+                .slice(0,100)
                 .forEach((n) => {
                   n.read = true;
                 });
@@ -225,9 +252,10 @@ export function Notifications() {
           Marcar todo como leído
         </button>
       </div>
+      <div className="notification-filters">{['Todas','Personas que sigues','Comentarios','Seguidores','Etiquetas y menciones'].map(label => <button type="button" key={label} className={filter === label ? 'primary small' : 'secondary small'} aria-pressed={filter === label} onClick={() => setFilter(label)}>{label}</button>)}</div>
       <div className="notification-list">
         {data.requests
-          .filter((r) => r.to === me.id)
+          .filter((r) => r.to === me.id && ['Todas','Seguidores'].includes(filter))
           .map((r) => {
             const u = data.users.find((u) => u.id === r.from);
             return (

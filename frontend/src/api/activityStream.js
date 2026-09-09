@@ -6,7 +6,7 @@ export function watchActivity(supabase, changed) {
     try {
       const { data } = await supabase.auth.getSession();
       if (controller.signal.aborted || !data?.session) return;
-      const response = await fetch('/api/events', {
+      const response = await fetch(`${(import.meta.env?.VITE_API_URL || '/api').replace(/\/$/, '')}/events`, {
         headers: { Authorization: `Bearer ${data.session.access_token}` },
         signal: controller.signal,
       });

@@ -43,6 +43,8 @@ test("BD: migración, privacidad, solicitudes, mensajes, roles y persistencia en
     await db.exec(
       "create trigger nuevo after insert on auth.users for each row execute function public.crear_usuario_nuevo();",
     );
+    await db.exec(await readFile(new URL('../../supabase/migrations/20260910_conversations.sql', import.meta.url), 'utf8'));
+    await db.exec(await readFile(new URL('../../supabase/migrations/20260910_conversations.sql', import.meta.url), 'utf8'));
     const a = "00000000-0000-4000-8000-000000000001",
       b = "00000000-0000-4000-8000-000000000002";
     for (const [id, username] of [
@@ -112,6 +114,22 @@ test("BD: migración, privacidad, solicitudes, mensajes, roles y persistencia en
     assert.equal(state.posts[0].saved.length, 1);
     assert.equal(state.posts[0].comments[0].text, "¡Hola!");
     assert.equal(state.messages.length, 1);
+    const messageId = state.messages[0].id;
+    await mutate([{kind:'message_react',id:messageId,emoji:'❤️'},{kind:'message_pin',id:messageId,value:true}]);
+    assert.equal((await snapshot()).messages[0].reactions[a], '❤️');
+    assert.equal((await snapshot()).messages[0].pinned, true);
+    await as(b);
+    await mutate([{kind:'message',target:a,text:'Respuesta',replyTo:messageId}]);
+    assert.equal((await snapshot()).messages.at(-1).replyTo, messageId);
+    await assert.rejects(mutate([{kind:'message_unsend',id:messageId}]), /Solo puedes/);
+    await mutate([{kind:'privacy',value:false},{kind:'privacy',value:true}]);
+    await as(a);
+    assert.ok((await snapshot()).users.find(u=>u.id===a).following.includes(b));
+    await mutate([{kind:'follow',target:b}]);
+    assert.equal((await snapshot()).requests.length, 0);
+    await mutate([{kind:'message_unsend',id:messageId}]);
+    assert.equal((await snapshot()).messages.find(m=>m.id===messageId).text, '');
+    assert.equal((await snapshot()).messages.find(m=>m.id===messageId).unsent, true);
     await assert.rejects(
       mutate([{ kind: "suspend", target: b, value: true }]),
       /administración/,

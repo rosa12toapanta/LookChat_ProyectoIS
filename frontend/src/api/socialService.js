@@ -84,7 +84,15 @@ export function socialOperations(before, after, actor) {
       target: m.to,
       text: m.text,
       postId: m.postId || null,
+      replyTo: m.replyTo || null,
     });
+  for (const m of after.messages) {
+    const oldMessage = before.messages.find(x => x.id === m.id);
+    if (!oldMessage) continue;
+    if (m.unsent && !oldMessage.unsent) { ops.push({kind: 'message_unsend', id: m.id}); continue; }
+    if (!!m.pinned !== !!oldMessage.pinned) ops.push({kind: 'message_pin', id: m.id, value: !!m.pinned});
+    if ((m.reactions?.[actor] || '') !== (oldMessage.reactions?.[actor] || '')) ops.push({kind: 'message_react', id: m.id, emoji: m.reactions?.[actor] || ''});
+  }
   for (const r of added(before.reports, after.reports))
     ops.push({ kind: "report", postId: r.postId, reason: r.reason });
   for (const r of after.reports)

@@ -1,5 +1,5 @@
 /** Adapta el contrato social existente a la API C# sin modificar las pantallas de React. */
-export function createBackendClient(supabase, baseUrl = import.meta.env.VITE_API_URL || '/api') {
+export function createBackendClient(supabase, baseUrl = import.meta.env?.VITE_API_URL || '/api') {
   async function request(path, options = {}) {
     try {
       const { data, error } = await supabase.auth.getSession();
@@ -32,4 +32,3 @@ export function createBackendClient(supabase, baseUrl = import.meta.env.VITE_API
     }; } },
   };
 }
-

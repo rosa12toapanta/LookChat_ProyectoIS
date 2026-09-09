@@ -37,6 +37,7 @@ const Settings = lazy(() =>
 import { Avatar, Modal } from "./frontend/UI";
 import Icon from "./frontend/Icon";
 import Notice from "./frontend/Notice";
+import { isMessageNotice } from "./frontend/notificationRules";
 import "./App.css";
 import "./appearance.css";
 // El diseño compartido mantiene navegación, anuncios y sesión coherentes en todas las páginas.
@@ -80,8 +81,9 @@ function Layout() {
       </section>
     );
   const unread = data.notifications.filter(
-    (n) => n.to === me.id && !n.read && !me.blocked.includes(n.from),
+    (n) => n.to === me.id && !n.read && !me.blocked.includes(n.from) && !isMessageNotice(n),
   ).length;
+  const unreadMessages = data.notifications.filter(n => n.to === me.id && !n.read && isMessageNotice(n) && !me.blocked.includes(n.from)).length;
   const nav = [
     ["/", "home", "Inicio"],
     ["/buscar", "search", "Buscar"],
@@ -119,6 +121,7 @@ function Layout() {
               {path === "/notificaciones" && unread > 0 && (
                 <b className="badge">{unread}</b>
               )}
+              {path === "/mensajes" && unreadMessages > 0 && <b className="badge">{unreadMessages}</b>}
             </NavLink>
           ))}
           <NavLink

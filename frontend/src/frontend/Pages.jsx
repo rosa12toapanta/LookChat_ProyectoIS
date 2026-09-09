@@ -1,3 +1,4 @@
+import ComposerText from "./ComposerText";
 import { useState } from "react";
 import {
   Link,
@@ -403,13 +404,7 @@ export function Create() {
           </div>
           <label>
             ¿Qué quieres compartir?
-            <textarea
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              maxLength={2200}
-              rows={7}
-              placeholder="Cuenta tu historia… Usa #hashtags y @usuario para etiquetar."
-            />
+            <ComposerText value={text} onChange={setText} />
           </label>
           <small className="char-count">{text.length} / 2200</small>
           <label>

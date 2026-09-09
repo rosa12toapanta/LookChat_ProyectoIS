@@ -15,7 +15,10 @@ public static class OperationValidator
         {
             if (op.ValueKind != JsonValueKind.Object) Fail("Operación inválida.");
             var kind = Text(op,"kind",30,true);
-            if (!Kinds.Contains(kind)) Fail("Operación desconocida.");
+            if (!Kinds.Contains(kind) && kind is not ("message_react" or "message_pin" or "message_unsend")) Fail("Operación desconocida.");
+            if (kind is "message_react" or "message_pin" or "message_unsend") PositiveId(op,"id");
+            if (kind=="message_react" && Text(op,"emoji",16) is not ("" or "❤️" or "😂" or "😮" or "😢" or "👏" or "🔥")) Fail("Reacción inválida.");
+            if (kind=="message_pin" && (!op.TryGetProperty("value",out var pin) || pin.ValueKind is not (JsonValueKind.True or JsonValueKind.False))) Fail("Valor inválido.");
             foreach (var property in op.EnumerateObject())
                 if (property.Value.ValueKind == JsonValueKind.String && property.Value.GetString()!.Length > 4096) Fail("Un campo supera el tamaño permitido.");
             if (kind is "block" or "unblock" or "follow" or "unfollow" or "request" or "cancel_request" or "accept" or "reject" or "message" or "suspend")
@@ -49,6 +52,7 @@ public static class OperationValidator
             if(kind=="report") Text(op,"reason",500,true);
             if(kind=="message")
             {
+                if(op.TryGetProperty("replyTo",out var reply) && reply.ValueKind!=JsonValueKind.Null) PositiveId(op,"replyTo");
                 Text(op,"text",2000,true);
                 if(op.TryGetProperty("postId",out var post) && post.ValueKind!=JsonValueKind.Null) PositiveId(op,"postId");
             }
