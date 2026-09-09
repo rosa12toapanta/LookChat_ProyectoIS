@@ -1,0 +1,30 @@
+.inicio {
+  min-height: 100vh;
+  background: #fafafa;
+}
+
+.muro {
+  max-width: 614px;
+  margin: 20px auto;
+  padding: 0 20px;
+}
+
+.contenedor-cargando,
+.contenedor-error,
+.muro-vacio {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+  color: #8e8e8e;
+  font-size: 18px;
+}
+
+.contenedor-error {
+  color: #c62828;
+}
+
+.muro-vacio p:first-child {
+  font-size: 28px;
+}

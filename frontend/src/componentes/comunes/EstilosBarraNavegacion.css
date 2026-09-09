@@ -1,0 +1,68 @@
+.barra-navegacion {
+  position: sticky;
+  top: 0;
+  background: white;
+  border-bottom: 1px solid #dbdbdb;
+  padding: 0 20px;
+  z-index: 100;
+}
+
+.contenedor-barra {
+  max-width: 975px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+}
+
+.logo-barra {
+  font-size: 24px;
+  font-weight: 200;
+  color: #262626;
+  text-decoration: none;
+}
+
+.logo-barra:hover {
+  color: #262626;
+}
+
+.enlaces-barra {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.enlace-barra {
+  font-size: 24px;
+  color: #262626;
+  text-decoration: none;
+  position: relative;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.enlace-barra:hover {
+  color: #0095f6;
+}
+
+.boton-cerrar-sesion {
+  font-size: 20px;
+  padding: 0;
+}
+
+@media (max-width: 600px) {
+  .logo-barra {
+    font-size: 18px;
+  }
+  
+  .enlaces-barra {
+    gap: 14px;
+  }
+  
+  .enlace-barra {
+    font-size: 20px;
+  }
+}

@@ -1,0 +1,1 @@
+{"name":"lookchat-workspace","private":true,"scripts":{"dev":"npm --prefix frontend run dev","dev:backend":"dotnet run --project backend/LookChat.Api","build":"npm --prefix frontend run build","build:backend":"dotnet build backend/LookChat.Api","lint":"npm --prefix frontend run lint","test":"npm --prefix frontend test"}}

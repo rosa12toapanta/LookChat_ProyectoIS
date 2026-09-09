@@ -1,0 +1,507 @@
+/* Mejoras de interacción: se conserva la paleta original y el contenido no salta al desplegar el menú. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.auth-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.auth-fields > label:not(.check-row) {
+  margin: 20px 0 8px;
+}
+.auth-fields > label:first-child {
+  margin-top: 0;
+}
+.auth-fields > small {
+  margin-top: 8px;
+  line-height: 1.6;
+}
+.auth-fields .password-field {
+  margin-top: 0;
+}
+.auth-fields .form-grid label {
+  margin-bottom: 0;
+}
+.auth-submit,
+.verify-button {
+  margin-top: 20px;
+}
+.sidebar-toggle {
+  display: none;
+}
+.appearance-description {
+  font-size: 12px;
+  margin: -8px 0 20px;
+}
+.theme-options {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.theme-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 12px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  min-width: 0;
+}
+.theme-option:hover {
+  background: var(--soft);
+}
+.theme-option.is-selected {
+  border-color: var(--green);
+  box-shadow: 0 0 0 1px var(--green);
+}
+.theme-option input {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+.theme-option:focus-within {
+  outline: 3px solid #87ac68;
+  outline-offset: 3px;
+}
+.theme-option strong {
+  font-size: 12px;
+}
+.theme-option small {
+  font-size: 10px;
+  line-height: 1.5;
+}
+.theme-preview {
+  width: 100%;
+  height: 53px;
+  border: 1px solid #dce1d8;
+  border-radius: 6px;
+  display: grid;
+  grid-template-columns: 12px 1fr;
+  gap: 5px;
+  padding: 7px;
+  margin-bottom: 3px;
+  background: #f5f7f1;
+}
+.theme-preview i {
+  background: #dbe5d1;
+  border-radius: 2px;
+}
+.theme-preview i:first-child {
+  grid-row: span 2;
+  background: #719163;
+}
+.theme-preview-dark {
+  background: #171d19;
+  border-color: #424b43;
+}
+.theme-preview-dark i {
+  background: #37463a;
+}
+.theme-preview-system {
+  background: linear-gradient(90deg, #f5f7f1 50%, #171d19 50%);
+}
+
+@media (min-width: 651px) {
+  .sidebar {
+    width: 84px;
+    align-items: stretch;
+    padding: 24px 12px 18px;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    transition:
+      width 180ms ease,
+      box-shadow 180ms ease;
+  }
+  .sidebar:is(:hover, :has(:focus-visible), .sidebar-pinned) {
+    width: 246px;
+    box-shadow: 8px 0 28px #18271912;
+    scrollbar-color: #a8b1a0 transparent;
+  }
+  .main-content {
+    margin-left: 84px;
+  }
+  .sidebar > .wordmark {
+    padding: 0;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0;
+    white-space: nowrap;
+  }
+  .sidebar > .wordmark::before {
+    content: "l.";
+    font-size: 35px;
+    color: var(--green);
+  }
+  .sidebar:is(:hover, :has(:focus-visible), .sidebar-pinned) > .wordmark {
+    font-size: 31px;
+    justify-content: flex-start;
+    padding-left: 14px;
+  }
+  .sidebar:is(:hover, :has(:focus-visible), .sidebar-pinned)
+    > .wordmark::before {
+    content: none;
+  }
+  .sidebar-caption {
+    display: none;
+  }
+  .sidebar-toggle {
+    display: flex;
+    align-self: center;
+    margin: 4px 0 13px;
+    width: 42px;
+    height: 32px;
+  }
+  .sidebar nav {
+    width: 100%;
+    margin-top: 0;
+    gap: 5px;
+  }
+  .sidebar nav > a,
+  .sidebar-bottom > a {
+    justify-content: flex-start;
+    position: relative;
+    padding: 13px 18px;
+    gap: 17px;
+    white-space: nowrap;
+    min-height: 46px;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .sidebar nav > a > svg,
+  .sidebar-bottom > a > svg {
+    flex-shrink: 0;
+  }
+  .sidebar nav > a > span,
+  .sidebar-bottom > a > span {
+    display: inline;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 130ms ease;
+  }
+  .sidebar:is(:hover, :has(:focus-visible), .sidebar-pinned) nav > a > span,
+  .sidebar:is(:hover, :has(:focus-visible), .sidebar-pinned)
+    .sidebar-bottom
+    > a
+    > span {
+    opacity: 1;
+    visibility: visible;
+  }
+  .sidebar nav > a.create-nav {
+    margin-top: 13px;
+  }
+  .sidebar .badge {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    margin: 0;
+  }
+  .sidebar:is(:hover, :has(:focus-visible), .sidebar-pinned) .badge {
+    top: 50%;
+    transform: translateY(-50%);
+    right: 12px;
+  }
+  .sidebar-bottom {
+    width: 100%;
+    padding-top: 20px;
+  }
+  .sidebar .session-user {
+    justify-content: flex-start;
+    padding: 16px 10px 10px;
+    gap: 12px;
+    overflow: hidden;
+  }
+  .sidebar .session-user > span:not(.avatar) {
+    display: block;
+    opacity: 0;
+    visibility: hidden;
+    min-width: 130px;
+  }
+  .sidebar .session-user > svg {
+    display: none;
+  }
+  .sidebar:is(:hover, :has(:focus-visible), .sidebar-pinned)
+    .session-user
+    > span:not(.avatar) {
+    opacity: 1;
+    visibility: visible;
+  }
+  .sidebar .logout-button {
+    justify-content: flex-start;
+    margin: 3px 0 0;
+    padding: 12px 21px;
+    gap: 20px;
+    white-space: nowrap;
+  }
+  .sidebar .logout-button > svg {
+    flex-shrink: 0;
+  }
+  .sidebar .logout-button > span {
+    display: inline;
+    visibility: hidden;
+  }
+  .sidebar:is(:hover, :has(:focus-visible), .sidebar-pinned)
+    .logout-button
+    > span {
+    visibility: visible;
+  }
+}
+@media (min-width: 1500px) {
+  .main-content {
+    margin-left: calc(84px + (100vw - 1500px) / 2);
+  }
+}
+@media (max-width: 650px) {
+  .theme-options {
+    gap: 8px;
+  }
+  .theme-option {
+    padding: 9px;
+  }
+}
+
+/* El modo oscuro respeta los verdes de LookChat, con superficies y contraste propios. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #e7ece5;
+  background: #111612;
+  --green: #a4c895;
+  --muted: #a5afa1;
+  --border: #323c32;
+  --soft: #273327;
+  --surface: #1a211b;
+  --raised: #202a21;
+}
+:root[data-theme="dark"]
+  :is(
+    .sidebar,
+    .mobile-header,
+    .post,
+    .community-strip,
+    .panel,
+    .modal,
+    .dropdown,
+    .search-field,
+    .notification-list,
+    .messenger,
+    .stat-cards > div,
+    .admin-list,
+    .create-layout,
+    .auth-page,
+    .secondary,
+    .skip-link
+  ) {
+  background: var(--surface);
+  color: #e7ece5;
+  border-color: var(--border);
+}
+:root[data-theme="dark"] :is(input, textarea, select) {
+  background: #161d17;
+  color: #e7ece5;
+  border-color: #465143;
+}
+:root[data-theme="dark"] :is(input, textarea)::placeholder {
+  color: #9ca796;
+}
+:root[data-theme="dark"]
+  :is(
+    .password-field,
+    .comment-form,
+    .post-header,
+    .suggestions > .person-row,
+    .admin-list > .person-row
+  ) {
+  border-color: var(--border);
+}
+:root[data-theme="dark"]
+  :is(.search-field input, .comment-form input, .password-field input) {
+  background: transparent;
+}
+:root[data-theme="dark"]
+  :is(
+    .muted,
+    .local-note,
+    .aside-footer,
+    .date-label,
+    .post-date,
+    .tabs > span,
+    .community-title,
+    .sidebar-caption,
+    .chat-note,
+    .check-row,
+    .logout-button,
+    .aside-title h3
+  ) {
+  color: #a5afa1;
+}
+:root[data-theme="dark"] :is(.eyebrow, .auth-caption, .divider) {
+  color: #a9b59f;
+}
+:root[data-theme="dark"] :is(.primary, .file-button, .badge) {
+  background: #3c6748;
+  color: #fff;
+}
+:root[data-theme="dark"] :is(.primary:hover, .file-button:hover) {
+  background: #487c54;
+}
+:root[data-theme="dark"]
+  :is(
+    .secondary:hover,
+    .icon-button:hover,
+    .dropdown button:hover,
+    .switch-profile:hover,
+    .conversation:hover,
+    .conversation.active,
+    .notification.unread
+  ) {
+  background: var(--soft);
+}
+:root[data-theme="dark"] .sidebar nav > a:hover,
+:root[data-theme="dark"] .sidebar-bottom > a:hover {
+  background: var(--raised);
+}
+:root[data-theme="dark"] .sidebar nav > a.active,
+:root[data-theme="dark"] .sidebar-bottom > a.active {
+  background: #2b3c2b;
+  color: #bbd9aa;
+}
+:root[data-theme="dark"] .sidebar nav > a.create-nav {
+  background: #3c6748;
+  color: white;
+}
+:root[data-theme="dark"] .sidebar nav > a.create-nav:hover {
+  background: #487c54;
+}
+:root[data-theme="dark"] :is(.daily-note, .local-panel, .upload-panel) {
+  background: #202d22;
+  border-color: var(--border);
+}
+:root[data-theme="dark"]
+  :is(
+    .daily-note h3,
+    .daily-note a,
+    .daily-note .eyebrow,
+    .empty h3,
+    .upload-empty h2,
+    .stat-cards strong
+  ) {
+  color: #c0d8ae;
+}
+:root[data-theme="dark"]
+  :is(.daily-note p, .local-panel p, .upload-empty, .empty, .stat-cards span) {
+  color: #acb8a4;
+}
+:root[data-theme="dark"] .caption a:first-child {
+  color: #e7ece5;
+}
+:root[data-theme="dark"]
+  :is(
+    .comment-form button,
+    .tabs button.active,
+    .tabs > a,
+    .auth-switch a,
+    .back-link,
+    .community-title a,
+    .suggestions .person-row > a:last-child,
+    .aside-title a,
+    .suggestions .primary
+  ) {
+  color: #b3d2a2;
+}
+:root[data-theme="dark"] .suggestions .primary {
+  background: transparent;
+}
+:root[data-theme="dark"] .tabs button {
+  color: #abb4a5;
+}
+:root[data-theme="dark"] .tabs button.active {
+  color: #bddaad;
+}
+:root[data-theme="dark"] .avatar {
+  background: #33472f;
+  color: #d2e3c6;
+}
+:root[data-theme="dark"] .avatar-ring {
+  border-color: #83a36a;
+}
+:root[data-theme="dark"] :is(.post-media, .photo-grid > a) {
+  background: #263327;
+}
+:root[data-theme="dark"] .bubble {
+  background: #283329;
+}
+:root[data-theme="dark"] .bubble.mine {
+  background: #315c43;
+  color: white;
+}
+:root[data-theme="dark"] .messenger > aside > input {
+  background: #161d17;
+}
+:root[data-theme="dark"] .liked {
+  color: #f18e88;
+}
+:root[data-theme="dark"] .liked svg {
+  fill: #f18e88;
+}
+:root[data-theme="dark"] .selected svg {
+  fill: #3b5235;
+}
+:root[data-theme="dark"] :is(.form-error, .danger) {
+  background: #382422;
+  border-color: #71413b;
+  color: #ffb7aa;
+}
+:root[data-theme="dark"] .auth-success {
+  background: #253726;
+  border-color: #4a7044;
+  color: #c5e0b5;
+}
+:root[data-theme="dark"] .session-loading {
+  background: #111612;
+  color: #bddaad;
+}
+:root[data-theme="dark"] ::selection {
+  background: #45633b;
+  color: #fff;
+}
+:root[data-theme="dark"]
+  .sidebar:is(:hover, :has(:focus-visible), .sidebar-pinned) {
+  box-shadow: 8px 0 28px #0004;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar nav > a > span,
+  .sidebar-bottom > a > span {
+    transition: none;
+  }
+}
+/* En móvil Crear conserva el mismo tratamiento que los demás accesos inferiores. */
+@media (max-width: 650px) {
+  :root[data-theme='dark'] .sidebar nav > a.create-nav { background: transparent; color: var(--green); }
+  :root[data-theme='dark'] .sidebar nav > a.create-nav.active { background: #3c6748; color: white; }
+}

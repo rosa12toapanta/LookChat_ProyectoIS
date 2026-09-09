@@ -1,0 +1,75 @@
+# LookChat: React + ASP.NET Core 10 + Supabase
+
+## Abrir y ejecutar
+
+- Frontend: `frontend/`, React + Vite, abrir en VS Code.
+- Backend: abrir `backend/LookChat.slnx` en Visual Studio Community 2026 y ejecutar LookChat.Api.
+- Base de datos: las migraciones existentes permanecen en `supabase/migrations/`. No volver a ejecutar la migración ya aplicada.
+
+Desde esta carpeta, usar dos terminales:
+
+```powershell
+npm install --prefix frontend
+npm run dev:backend
+```
+
+```powershell
+npm run dev
+```
+
+La API escucha en http://localhost:5080. Vite muestra la dirección disponible del frontend (normalmente 5173). El proxy `/api` conecta ambos. Si había servidores Vite abiertos antes de reorganizar las carpetas, cerrarlos y arrancar de nuevo desde esta estructura.
+
+## Qué está conectado
+
+React mantiene Supabase Auth para registro, login, correo/celular y verificaciones. La actividad social y los archivos pasan por la API C#. Esta verifica el token contra Supabase Auth en cada petición y transmite la identidad a las funciones PostgreSQL instaladas. No utiliza claves de administrador ni inventa identidades.
+
+La API cubre perfiles, privacidad, publicaciones, reacciones, comentarios, guardados, compartir, seguidores/solicitudes, bloqueos, mensajes, notificaciones, reportes y moderación mediante el contrato transaccional existente. Las reglas de autorización finales permanecen en PostgreSQL. La búsqueda y el filtrado siguen en React sobre los datos visibles recibidos.
+
+## Endpoints
+
+| Método | Ruta | Función |
+|---|---|---|
+| GET | /api/health | Estado del proceso; no comprueba conectividad a Supabase |
+| GET | /api/ready | Verifica sesión y lectura real de PostgreSQL |
+| GET | /api/social | Datos permitidos de la sesión |
+| POST | /api/social/operations | Transacción `{ "operations": [...] }` |
+| POST | /api/media | Archivo binario, Content-Type permitido, máximo 2 MB |
+| POST | /api/media/sign | `{ "path": "usuario/archivo" }`, enlace privado por 5 minutos |
+
+Todos salvo health requieren `Authorization: Bearer <token de Supabase>`. Las operaciones admitidas y la validación están en Services/OperationValidator.cs y supabase/migrations/20260908_social.sql. Ejemplo de cuerpo: `{ "operations": [{ "kind": "like", "postId": "1" }] }`.
+
+## Configuración
+
+En desarrollo el backend lee solo VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY de frontend/.env. No imprime ni copia estos valores. Para alojarlo configurar `Supabase__Url` y `Supabase__PublicKey` en el entorno del servidor; no usar service_role. Configurar AllowedHosts y AllowedOrigins para el dominio real. El despliegue debe servir HTTPS y reenviar `/api` a ASP.NET Core; las demás rutas de React deben resolver index.html.
+
+La configuración de Twilio permanece en Supabase. El rol administrador se valida desde app_metadata gestionada en Supabase; no se concede desde React.
+
+## Validación
+
+```powershell
+npm test
+npm run lint
+npm run build
+dotnet build backend/LookChat.slnx
+dotnet run --project backend/LookChat.Api.Tests
+```
+
+Las pruebas C# son un ejecutable sin paquetes adicionales: falla con salida distinta de cero si hay una regresión. Comprueban validación, identidad transmitida y sanitización de errores. Las 30 pruebas Node incluyen PostgreSQL local, contratos de autenticación y transporte HTTP. Se comprobó health y rechazo 401 sin sesión a través del proxy Vite. No se hicieron escrituras ni envíos SMS de prueba en cuentas reales durante esta implementación.
+
+## Límites actuales
+
+El backend incluye servicios C# de validación, autorización y archivos; las transacciones y la segunda comprobación de permisos permanecen en PostgreSQL. Supabase Auth y Storage siguen siendo dependencias necesarias. La actividad se refresca cada cinco segundos y todavía carga el conjunto visible completo; para grandes volúmenes habrá que añadir paginación y un canal de actualizaciones. No incluye despliegue público, recuperación automática de archivos huérfanos ni prueba de extremo a extremo con dos cuentas reales. La carpeta frontend/README.md conserva la documentación de la interfaz anterior a esta separación; este archivo define el arranque actual.
+
+## Servicios C# y comprobación de archivos
+
+`SocialService` valida cuenta activa, permisos, moderación, propiedad de publicaciones/comentarios y existencia de medios antes de ejecutar la transacción. `OperationValidator` valida los contratos de las 24 órdenes sociales. `MediaService` limita la lectura del archivo, comprueba su firma, genera su nombre y lo almacena en el bucket privado. Los avatares usan `/api/media?purpose=avatar` y admiten 500 KB; publicaciones 2 MB. La comprobación de firma no sustituye un decodificador completo ni un antivirus.
+
+Para probar desde React: iniciar sesión, crear una publicación con una imagen, recargar y comprobar que sigue visible; editar la foto de perfil y repetir. En Red del navegador deben aparecer POST `/api/media?purpose=post` o `avatar` (200), POST `/api/social/operations` (204) y GET `/api/social` (200). Una imagen inválida debe mostrar error sin anunciar un guardado exitoso. Las rutas `/api/ready` y `/api/social` requieren el token de la sesión; abrirlas directamente sin él devuelve 401.
+
+Detener la depuración antes de recompilar y volver a ejecutar con F5 para cargar los servicios actualizados. No ejecutar simultáneamente otra copia en el puerto 5080.
+
+La migración `supabase/migrations/20260909_sync_email.sql` fue aplicada con autorización al proyecto remoto el 9 de septiembre de 2026. Se verificó que el correo confirmado de santygood coincide entre Auth y usuarios y que el trigger está activo. No ejecutarla a ciegas en otro proyecto: depende del esquema español existente. Para migrar de alojamiento deben conservarse usuarios de Auth, esquema/datos PostgreSQL y objetos del bucket privado, además de configurar las variables del servidor; copiar únicamente las carpetas de código no traslada estos datos.
+
+
+## Actualización de actividad
+Las acciones se presentan inmediatamente y se revierten si falla el guardado. Las lecturas anteriores a una escritura se descartan. El endpoint autenticado GET /api/events transmite avisos SSE después de confirmar operaciones; React vuelve a consultar los datos permitidos. Existe recuperación periódica cada cinco segundos. El canal corresponde a una instancia del backend: un despliegue con varias instancias necesita un bus compartido. Los cambios efectuados directamente en la BD llegan mediante la recuperación periódica. Reiniciar el backend para activar el endpoint nuevo. Las pruebas automatizadas no sustituyen la comprobación con dos sesiones reales.

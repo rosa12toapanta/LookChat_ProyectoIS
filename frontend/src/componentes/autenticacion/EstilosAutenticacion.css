@@ -1,0 +1,339 @@
+/* CONTENEDOR PRINCIPAL */
+.contenedor-autenticacion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: #fafafa;
+  padding: 20px;
+}
+
+/* TARJETA BLANCA */
+.tarjeta-autenticacion {
+  background: #ffffff;
+  border: 1px solid #dbdbdb;
+  border-radius: 12px;
+  padding: 40px 50px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* CABECERA */
+.cabecera-autenticacion {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.cabecera-autenticacion h1 {
+  font-size: 36px;
+  font-weight: 300;
+  color: #262626;
+  margin-bottom: 10px;
+  letter-spacing: -1px;
+}
+
+.cabecera-autenticacion p {
+  color: #8e8e8e;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* FORMULARIO */
+.formulario-autenticacion {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* GRUPO DE INPUT - con mejor visibilidad */
+.grupo-formulario {
+  position: relative;
+  width: 100%;
+}
+
+.grupo-formulario input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #dbdbdb;
+  border-radius: 6px;
+  font-size: 14px;
+  background: #fafafa;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+  color: #262626;
+  outline: none;
+}
+
+/* Efecto al enfocar */
+.grupo-formulario input:focus {
+  outline: none;
+  border-color: #a8a8a8;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(0, 149, 246, 0.1);
+}
+
+/* Placeholder más visible */
+.grupo-formulario input::placeholder {
+  color: #8e8e8e;
+  font-size: 13px;
+}
+
+/* Input cuando está deshabilitado */
+.grupo-formulario input:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  background: #f5f5f5;
+}
+
+/* ============================================ */
+/* BOTÓN DE VER CONTRASEÑA (OJO) */
+/* ============================================ */
+.boton-ver-contrasena {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  color: #8e8e8e;
+  padding: 4px;
+  transition: color 0.3s;
+  z-index: 2;
+}
+
+.boton-ver-contrasena:hover {
+  color: #262626;
+}
+
+.boton-ver-contrasena:active {
+  transform: translateY(-50%) scale(0.9);
+}
+
+/* Grupo de contraseña con espacio para el botón */
+.grupo-formulario-contrasena input {
+  padding-right: 44px;
+}
+
+/* ============================================ */
+/* BOTONES PRINCIPALES */
+/* ============================================ */
+.boton-autenticacion {
+  width: 100%;
+  padding: 10px;
+  background: #0095f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-top: 4px;
+}
+
+.boton-autenticacion:hover:not(:disabled) {
+  background: #1877f2;
+  transform: translateY(-1px);
+}
+
+.boton-autenticacion:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.boton-autenticacion:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ============================================ */
+/* ERRORES Y MENSAJES */
+/* ============================================ */
+.error-autenticacion {
+  background: #ffebee;
+  color: #c62828;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: center;
+  border: 1px solid #ffcdd2;
+  font-weight: 500;
+}
+
+.mensaje-exito {
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: center;
+  border: 1px solid #a5d6a7;
+  font-weight: 500;
+}
+
+/* ============================================ */
+/* DIVISOR CON "O" */
+/* ============================================ */
+.divisor-autenticacion {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 8px 0 4px;
+}
+
+.divisor-autenticacion::before,
+.divisor-autenticacion::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #dbdbdb;
+}
+
+.divisor-autenticacion span {
+  padding: 0 15px;
+  color: #8e8e8e;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* ============================================ */
+/* PIE DE PÁGINA */
+/* ============================================ */
+.pie-autenticacion {
+  text-align: center;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #dbdbdb;
+}
+
+.pie-autenticacion p {
+  font-size: 14px;
+  color: #262626;
+}
+
+.enlace-autenticacion {
+  color: #0095f6;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.3s;
+}
+
+.enlace-autenticacion:hover {
+  color: #1877f2;
+  text-decoration: underline;
+}
+
+/* ============================================ */
+/* RESPONSIVE */
+/* ============================================ */
+@media (max-width: 450px) {
+  .tarjeta-autenticacion {
+    padding: 30px 20px;
+  }
+  
+  .cabecera-autenticacion h1 {
+    font-size: 28px;
+  }
+  
+  .grupo-formulario input {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+}
+
+/* ============================================ */
+/* TEMPORAL - INICIO */
+/* ============================================ */
+.inicio-temporal {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  gap: 20px;
+  padding: 20px;
+  text-align: center;
+}
+
+.inicio-temporal h1 {
+  font-size: 48px;
+  font-weight: 300;
+  color: #262626;
+}
+
+.inicio-temporal p {
+  font-size: 18px;
+  color: #262626;
+}
+
+.inicio-temporal strong {
+  color: #0095f6;
+}
+
+.boton-cerrar-sesion {
+  margin-top: 10px;
+  padding: 12px 30px;
+  background: #ff3b30;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.boton-cerrar-sesion:hover {
+  background: #e0352b;
+  transform: translateY(-1px);
+}
+
+/* BOTÓN REENVIAR CONFIRMACIÓN */
+.boton-reenviar {
+  background: none;
+  border: none;
+  color: #0095f6;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background 0.3s;
+}
+
+.boton-reenviar:hover {
+  background: #e3f2fd;
+}
+
+.boton-reenviar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* MENSAJE DE ÉXITO */
+.mensaje-exito {
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: center;
+  border: 1px solid #a5d6a7;
+  font-weight: 500;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="LookChat.Api.Tests/LookChat.Api.Tests.csproj" />
+  <Project Path="LookChat.Api/LookChat.Api.csproj" />
+</Solution>
