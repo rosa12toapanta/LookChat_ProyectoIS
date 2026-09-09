@@ -1,18 +1,18 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap");
 :root {
   font-family: "DM Sans", sans-serif;
-  color: #242924;
-  background: #fafbf8;
+  color: #252a36;
+  background: #f7f8fb;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   font-size: 14px;
   font-weight: 400;
   color-scheme: light;
-  --green: #315c43;
-  --muted: #7b817a;
-  --border: #e6e9e2;
-  --soft: #edf2e9;
+  --green: #4355a5;
+  --muted: #687182;
+  --border: #e0e4ed;
+  --soft: #eef0f8;
 }
 * {
   box-sizing: border-box;
@@ -64,7 +64,7 @@ a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 3px solid #87ac68;
+  outline: 3px solid #7588d2;
   outline-offset: 3px;
 }
 input,
@@ -72,14 +72,14 @@ textarea,
 select {
   width: 100%;
   padding: 13px 14px;
-  border: 1px solid #dce1d8;
+  border: 1px solid #dce1ec;
   border-radius: 9px;
   background: white;
-  color: #242924;
+  color: #252a36;
 }
 input::placeholder,
 textarea::placeholder {
-  color: #969c93;
+  color: #727c8d;
 }
 textarea {
   resize: vertical;
@@ -139,10 +139,10 @@ label small {
   margin-top: 7px;
 }
 ::selection {
-  background: #dce8d2;
+  background: #e0e5fa;
 }
 .muted {
-  color: #757d73;
+  color: #687182;
 }
 .primary,
 .secondary,

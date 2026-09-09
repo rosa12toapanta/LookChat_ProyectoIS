@@ -39,21 +39,21 @@
 }
 .sidebar nav > a:hover,
 .sidebar-bottom > a:hover {
-  background: #f6f8f1;
+  background: #f2f4f9;
 }
 .sidebar nav > a.active,
 .sidebar-bottom > a.active {
-  color: #315c43;
-  background: #edf2e6;
+  color: #4355a5;
+  background: #eef0f8;
   font-weight: 650;
 }
 .sidebar nav > a.create-nav {
-  background: #315c43;
+  background: #4355a5;
   color: white;
   margin-top: 20px;
 }
 .sidebar nav > a.create-nav:hover {
-  background: #244630;
+  background: #344384;
 }
 .sidebar-bottom {
   margin-top: auto;
@@ -271,7 +271,7 @@
   color: var(--green);
 }
 .selected svg {
-  fill: #dce8d2;
+  fill: #e0e5fa;
 }
 .likes-count {
   font-size: 12px;
@@ -571,7 +571,7 @@
 }
 .password-field {
   display: flex;
-  border: 1px solid #dce1d8;
+  border: 1px solid #dce1ec;
   border-radius: 9px;
   margin-top: 8px;
 }
@@ -769,7 +769,7 @@
   width: 100%;
 }
 .file-button:focus-within {
-  outline: 3px solid #87ac68;
+  outline: 3px solid #7588d2;
   outline-offset: 3px;
 }
 .create-form {
@@ -894,7 +894,7 @@
 .messenger > aside > input {
   font-size: 11px;
   margin-bottom: 15px;
-  background: #f8faf5;
+  background: #f5f6fa;
 }
 .conversation {
   display: flex;
@@ -907,7 +907,7 @@
 }
 .conversation:hover,
 .conversation.active {
-  background: #edf3e6;
+  background: #eef0f8;
 }
 .conversation > span:not(.avatar) {
   min-width: 0;
@@ -948,7 +948,7 @@
 }
 .bubble {
   align-self: flex-start;
-  background: #f0f3eb;
+  background: #eceff5;
   border-radius: 13px 13px 13px 3px;
   padding: 12px 16px;
   max-width: 85%;
@@ -957,7 +957,7 @@
 }
 .bubble.mine {
   align-self: flex-end;
-  background: #315c43;
+  background: #4355a5;
   color: #fff;
   border-radius: 13px 13px 3px 13px;
 }
@@ -967,7 +967,7 @@
   margin-top: 6px;
 }
 .bubble.mine small {
-  color: #c3d1bc;
+  color: #dbe2ff;
 }
 .bubble a {
   display: block;
@@ -1471,15 +1471,15 @@
   border: 1px solid #bed3af;
   border-radius: 8px;
   background: #edf5e7;
-  color: #315c43;
+  color: #4355a5;
   font-size: 13px;
 }
 .session-loading {
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  color: #315c43;
-  background: #fafbf8;
+  color: #4355a5;
+  background: #f7f8fb;
 }
 
 .sync-status { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 200; background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 24px; pointer-events: none; }

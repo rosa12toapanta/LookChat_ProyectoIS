@@ -40,6 +40,7 @@ import Notice from "./frontend/Notice";
 import { isMessageNotice } from "./frontend/notificationRules";
 import "./App.css";
 import "./appearance.css";
+import "./layout-refinements.css";
 // El diseño compartido mantiene navegación, anuncios y sesión coherentes en todas las páginas.
 function Layout() {
   const {
@@ -188,7 +189,7 @@ function Layout() {
           <Avatar user={me} />
         </button>
       </header>
-      <main id="contenido" className="main-content" tabIndex={-1}>
+      <main id="contenido" className={`main-content ${location.pathname === '/mensajes' ? 'messages-content' : ''}`} tabIndex={-1}>
         <Suspense
           fallback={
             <div className="empty" role="status">

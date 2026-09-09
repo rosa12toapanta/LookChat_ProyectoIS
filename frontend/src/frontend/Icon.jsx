@@ -1,6 +1,8 @@
 // Dibuja iconos vectoriales consistentes; el control que los contiene aporta la etiqueta accesible.
 export default function Icon({ name, size = 23 }) {
   const paths = {
+    smile: <><circle cx="12" cy="12" r="9"/><path d="M8 14s1 3 4 3 4-3 4-3M8 9h.01M16 9h.01"/></>,
+    reply: <><path d="m9 5-6 6 6 6M3 11h10a7 7 0 0 1 7 7"/></>,
     home: (
       <>
         <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" />

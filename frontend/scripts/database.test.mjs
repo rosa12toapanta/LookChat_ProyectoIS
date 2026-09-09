@@ -45,6 +45,8 @@ test("BD: migración, privacidad, solicitudes, mensajes, roles y persistencia en
     );
     await db.exec(await readFile(new URL('../../supabase/migrations/20260910_conversations.sql', import.meta.url), 'utf8'));
     await db.exec(await readFile(new URL('../../supabase/migrations/20260910_conversations.sql', import.meta.url), 'utf8'));
+    await db.exec("alter table public.mensajes add constraint mensajes_contenido_no_vacio check (length(trim(contenido)) > 0)");
+    await db.exec(await readFile(new URL('../../supabase/migrations/20260910_unsend_constraint.sql', import.meta.url), 'utf8'));
     const a = "00000000-0000-4000-8000-000000000001",
       b = "00000000-0000-4000-8000-000000000002";
     for (const [id, username] of [
@@ -128,7 +130,7 @@ test("BD: migración, privacidad, solicitudes, mensajes, roles y persistencia en
     await mutate([{kind:'follow',target:b}]);
     assert.equal((await snapshot()).requests.length, 0);
     await mutate([{kind:'message_unsend',id:messageId}]);
-    assert.equal((await snapshot()).messages.find(m=>m.id===messageId).text, '');
+    assert.equal((await snapshot()).messages.find(m=>m.id===messageId).text, 'Mensaje anulado');
     assert.equal((await snapshot()).messages.find(m=>m.id===messageId).unsent, true);
     await assert.rejects(
       mutate([{ kind: "suspend", target: b, value: true }]),

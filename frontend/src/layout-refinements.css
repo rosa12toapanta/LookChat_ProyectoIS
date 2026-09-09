@@ -1,0 +1,57 @@
+/* El ancho reservado sigue al menú: no cubre el contenido al expandirse. */
+.main-content { min-width: 0; max-width: none; }
+@media (min-width: 651px) {
+  .app-shell { --rail: 84px; }
+  .app-shell:has(.sidebar:is(:hover, :has(:focus-visible), .sidebar-pinned)) { --rail: 246px; }
+  .main-content { margin-left: var(--rail); width: calc(100% - var(--rail)); padding: clamp(20px, 3vw, 44px); }
+}
+.messages-content { height: 100dvh; display: flex; flex-direction: column; padding-block: 20px; }
+.messages-content > .page-heading { flex: 0 0 auto; margin-bottom: 16px; }
+.messages-content .eyebrow { display: none; }
+.messages-content h1 { font-size: clamp(24px, 2.5vw, 32px); }
+.messages-content .messenger { flex: 1; height: auto; max-height: none; min-height: 0; width: 100%; grid-template-columns: minmax(180px, 25%) minmax(0, 1fr); }
+.messenger > aside, .chat-panel { min-height: 0; min-width: 0; }
+.chat-panel > header, .message-form, .reply-preview { flex: 0 0 auto; }
+.message-list { min-height: 0; overscroll-behavior: contain; scrollbar-gutter: stable; padding-top: 30px; }
+.message-list > * { flex-shrink: 0; }
+.message-row { width: 100%; display: flex; position: relative; padding-top: 16px; }
+.message-row.own-row { justify-content: flex-end; }
+.bubble { position: relative; max-width: min(80%, 620px); }
+.bubble p { white-space: pre-wrap; }
+.message-actions { position: absolute; top: -22px; right: 6px; margin: 0; gap: 2px; padding: 3px; background: #fff; color: #414e6a; border: 1px solid var(--border); border-radius: 24px; box-shadow: 0 3px 12px #17233b14; opacity: 0; pointer-events: none; z-index: 2; }
+.message-actions button { display: grid; place-items: center; border: 0; min-width: 34px; min-height: 34px; }
+.message-actions button:hover { background: var(--soft); }
+.message-row:hover .message-actions, .message-row:focus-within .message-actions { opacity: 1; pointer-events: auto; }
+.message-reactions { flex-wrap: wrap; }
+.message-reactions button { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border: 1px solid #8998ba55; border-radius: 16px; background: #ffffffd9; color: #36445e; font-size: 13px; }
+.message-reactions button[aria-pressed=true] { border-color: #667cc9; box-shadow: 0 0 0 1px #667cc933; }
+.message-form textarea { min-height: 44px; height: 44px; max-height: 120px; min-width: 0; padding: 10px 12px; }
+.message-form { align-items: flex-end; }
+.message-form button { min-height: 44px; flex-shrink: 0; }
+.reply-preview { gap: 12px; max-height: 76px; overflow: auto; overflow-wrap: anywhere; }
+.pinned-messages { position: sticky; top: 0; z-index: 3; background: #f5f6fb; }
+:root[data-theme='dark'] .message-actions { background: #252d3d; color: #d8e0f3; }
+:root[data-theme='dark'] .message-reactions button { background: #20283a; color: #e0e7f7; }
+:root[data-theme='dark'] .pinned-messages { background: #232c3f; }
+@media (max-width: 900px) and (min-width: 651px) {
+  .messages-content .messenger { grid-template-columns: 80px minmax(0, 1fr); }
+  .messenger > aside { padding: 8px; }
+  .messenger > aside h3, .messenger > aside input, .messenger .conversation > span:not(.avatar) { display: none; }
+  .messenger .conversation { padding: 10px; justify-content: center; }
+}
+@media (max-width: 650px) {
+  .main-content { width: 100%; margin: 0; }
+  .messages-content { height: calc(100dvh - 70px - 65px); padding: 10px 8px; min-height: 0; }
+  .messages-content .page-heading { margin-bottom: 8px; }
+  .messages-content .messenger { grid-template-columns: 60px minmax(0, 1fr); }
+  .messenger .conversation { padding: 10px 2px; }
+  .message-list { padding-inline: 8px; }
+  .bubble { max-width: 95%; padding: 10px 12px; }
+  .chat-panel > header { padding: 8px; }
+  .message-form { padding: 8px; }
+}
+/* Pantallas táctiles: las acciones quedan disponibles sin depender del cursor. */
+@media (hover: none) {
+  .message-actions { position: static; opacity: 1; pointer-events: auto; width: fit-content; margin-top: 8px; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { .message-actions { transition: none; } }

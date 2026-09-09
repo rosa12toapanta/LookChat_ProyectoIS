@@ -19,6 +19,8 @@ export function Messages() {
   const reading = useRef('');
   const end = useRef(null),
     id = params.get("usuario");
+  const nearBottom = useRef(true);
+  const previousChat = useRef(null);
   const people = data.users.filter(
     (u) =>
       u.id !== me.id &&
@@ -41,7 +43,10 @@ export function Messages() {
       (m.from === me.id && m.to === id) || (m.from === id && m.to === me.id),
   );
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "nearest" });
+    // Desplaza el historial, nunca la página que contiene cabecera y compositor.
+    const history = end.current?.parentElement;
+    if (history && (previousChat.current !== id || nearBottom.current)) history.scrollTop = history.scrollHeight;
+    previousChat.current = id;
   }, [id, data.messages.length]);
   const unreadIds = data.notifications.filter(n => n.to === me.id && n.from === id && !n.read && isMessageNotice(n)).map(n => n.id).join(',');
   useEffect(() => {
@@ -56,6 +61,7 @@ export function Messages() {
     const form = e.currentTarget;
     const text = draft.trim();
     if (!text || !user) return;
+    nearBottom.current = true;
     if (
       await update((d) => {
         d.messages.push({
@@ -129,12 +135,13 @@ export function Messages() {
                   </span>
                 </Link>
               </header>
-              <div className="message-list">
+              <div className="message-list" onScroll={e => { const el=e.currentTarget; nearBottom.current=el.scrollHeight-el.scrollTop-el.clientHeight < 80; }}>
                 {mode === 'demo' && <p className="chat-note">
                   Mensajes de demostración guardados en este navegador.
                 </p>}
                 {messages.some(m => m.pinned && !m.unsent) && <details className="pinned-messages"><summary>Mensajes fijados</summary>{messages.filter(m => m.pinned && !m.unsent).map(m => <a key={m.id} href={`#message-${m.id}`}>{m.text}</a>)}</details>}
                 {messages.map((m) => (
+                  <div className={`message-row ${m.from === me.id ? 'own-row' : ''}`} key={m.id}>
                   <div
                     key={m.id}
                     id={`message-${m.id}`}
@@ -155,6 +162,7 @@ export function Messages() {
                       })}
                     </small>
                     <MessageActions message={m} onReply={setReply} />
+                  </div>
                   </div>
                 ))}
                 {!messages.length && (

@@ -1,4 +1,4 @@
-/* Mejoras de interacción: se conserva la paleta original y el contenido no salta al desplegar el menú. */
+/* Apariencia: superficies neutras y acentos índigo, con estados claros y oscuros. */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -82,7 +82,7 @@
   cursor: pointer;
 }
 .theme-option:focus-within {
-  outline: 3px solid #87ac68;
+  outline: 3px solid #7588d2;
   outline-offset: 3px;
 }
 .theme-option strong {
@@ -95,32 +95,32 @@
 .theme-preview {
   width: 100%;
   height: 53px;
-  border: 1px solid #dce1d8;
+  border: 1px solid #dce1ec;
   border-radius: 6px;
   display: grid;
   grid-template-columns: 12px 1fr;
   gap: 5px;
   padding: 7px;
   margin-bottom: 3px;
-  background: #f5f7f1;
+  background: #f5f6fa;
 }
 .theme-preview i {
-  background: #dbe5d1;
+  background: #dce2f5;
   border-radius: 2px;
 }
 .theme-preview i:first-child {
   grid-row: span 2;
-  background: #719163;
+  background: #667bbc;
 }
 .theme-preview-dark {
-  background: #171d19;
-  border-color: #424b43;
+  background: #171d29;
+  border-color: #414b60;
 }
 .theme-preview-dark i {
-  background: #37463a;
+  background: #35425d;
 }
 .theme-preview-system {
-  background: linear-gradient(90deg, #f5f7f1 50%, #171d19 50%);
+  background: linear-gradient(90deg, #f5f6fa 50%, #171d29 50%);
 }
 
 @media (min-width: 651px) {
@@ -138,7 +138,7 @@
   .sidebar:is(:hover, :has(:focus-visible), .sidebar-pinned) {
     width: 246px;
     box-shadow: 8px 0 28px #18271912;
-    scrollbar-color: #a8b1a0 transparent;
+    scrollbar-color: #929cb0 transparent;
   }
   .main-content {
     margin-left: 84px;
@@ -285,17 +285,17 @@
   }
 }
 
-/* El modo oscuro respeta los verdes de LookChat, con superficies y contraste propios. */
+/* El modo oscuro utiliza superficies azul pizarra y contraste independiente. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  color: #e7ece5;
-  background: #111612;
-  --green: #a4c895;
-  --muted: #a5afa1;
-  --border: #323c32;
-  --soft: #273327;
-  --surface: #1a211b;
-  --raised: #202a21;
+  color: #e5e9f1;
+  background: #12151c;
+  --green: #a5b4fc;
+  --muted: #a6afc0;
+  --border: #303746;
+  --soft: #252d40;
+  --surface: #1b202b;
+  --raised: #222a38;
 }
 :root[data-theme="dark"]
   :is(
@@ -317,16 +317,16 @@
     .skip-link
   ) {
   background: var(--surface);
-  color: #e7ece5;
+  color: #e5e9f1;
   border-color: var(--border);
 }
 :root[data-theme="dark"] :is(input, textarea, select) {
-  background: #161d17;
-  color: #e7ece5;
-  border-color: #465143;
+  background: #161b25;
+  color: #e5e9f1;
+  border-color: #414b60;
 }
 :root[data-theme="dark"] :is(input, textarea)::placeholder {
-  color: #9ca796;
+  color: #a0aabd;
 }
 :root[data-theme="dark"]
   :is(
@@ -357,17 +357,17 @@
     .logout-button,
     .aside-title h3
   ) {
-  color: #a5afa1;
+  color: #a6afc0;
 }
 :root[data-theme="dark"] :is(.eyebrow, .auth-caption, .divider) {
-  color: #a9b59f;
+  color: #a6b1c6;
 }
 :root[data-theme="dark"] :is(.primary, .file-button, .badge) {
-  background: #3c6748;
+  background: #5266b8;
   color: #fff;
 }
 :root[data-theme="dark"] :is(.primary:hover, .file-button:hover) {
-  background: #487c54;
+  background: #6075c9;
 }
 :root[data-theme="dark"]
   :is(
@@ -387,18 +387,18 @@
 }
 :root[data-theme="dark"] .sidebar nav > a.active,
 :root[data-theme="dark"] .sidebar-bottom > a.active {
-  background: #2b3c2b;
-  color: #bbd9aa;
+  background: #293451;
+  color: #c1ccff;
 }
 :root[data-theme="dark"] .sidebar nav > a.create-nav {
-  background: #3c6748;
+  background: #5266b8;
   color: white;
 }
 :root[data-theme="dark"] .sidebar nav > a.create-nav:hover {
-  background: #487c54;
+  background: #6075c9;
 }
 :root[data-theme="dark"] :is(.daily-note, .local-panel, .upload-panel) {
-  background: #202d22;
+  background: #202839;
   border-color: var(--border);
 }
 :root[data-theme="dark"]
@@ -410,14 +410,14 @@
     .upload-empty h2,
     .stat-cards strong
   ) {
-  color: #c0d8ae;
+  color: #c7d1f4;
 }
 :root[data-theme="dark"]
   :is(.daily-note p, .local-panel p, .upload-empty, .empty, .stat-cards span) {
-  color: #acb8a4;
+  color: #aab6cb;
 }
 :root[data-theme="dark"] .caption a:first-child {
-  color: #e7ece5;
+  color: #e5e9f1;
 }
 :root[data-theme="dark"]
   :is(
@@ -431,36 +431,36 @@
     .aside-title a,
     .suggestions .primary
   ) {
-  color: #b3d2a2;
+  color: #b5c4ff;
 }
 :root[data-theme="dark"] .suggestions .primary {
   background: transparent;
 }
 :root[data-theme="dark"] .tabs button {
-  color: #abb4a5;
+  color: #abb6c9;
 }
 :root[data-theme="dark"] .tabs button.active {
-  color: #bddaad;
+  color: #c4cff7;
 }
 :root[data-theme="dark"] .avatar {
-  background: #33472f;
-  color: #d2e3c6;
+  background: #303d5e;
+  color: #d8e0fa;
 }
 :root[data-theme="dark"] .avatar-ring {
-  border-color: #83a36a;
+  border-color: #8599de;
 }
 :root[data-theme="dark"] :is(.post-media, .photo-grid > a) {
-  background: #263327;
+  background: #252c3b;
 }
 :root[data-theme="dark"] .bubble {
-  background: #283329;
+  background: #2b3343;
 }
 :root[data-theme="dark"] .bubble.mine {
-  background: #315c43;
+  background: #4355a5;
   color: white;
 }
 :root[data-theme="dark"] .messenger > aside > input {
-  background: #161d17;
+  background: #161b25;
 }
 :root[data-theme="dark"] .liked {
   color: #f18e88;
@@ -469,7 +469,7 @@
   fill: #f18e88;
 }
 :root[data-theme="dark"] .selected svg {
-  fill: #3b5235;
+  fill: #3f507d;
 }
 :root[data-theme="dark"] :is(.form-error, .danger) {
   background: #382422;
@@ -477,16 +477,16 @@
   color: #ffb7aa;
 }
 :root[data-theme="dark"] .auth-success {
-  background: #253726;
-  border-color: #4a7044;
-  color: #c5e0b5;
+  background: #203b36;
+  border-color: #3b7466;
+  color: #bce8d9;
 }
 :root[data-theme="dark"] .session-loading {
-  background: #111612;
-  color: #bddaad;
+  background: #12151c;
+  color: #c4cff7;
 }
 :root[data-theme="dark"] ::selection {
-  background: #45633b;
+  background: #495c95;
   color: #fff;
 }
 :root[data-theme="dark"]
@@ -503,5 +503,5 @@
 /* En móvil Crear conserva el mismo tratamiento que los demás accesos inferiores. */
 @media (max-width: 650px) {
   :root[data-theme='dark'] .sidebar nav > a.create-nav { background: transparent; color: var(--green); }
-  :root[data-theme='dark'] .sidebar nav > a.create-nav.active { background: #3c6748; color: white; }
+  :root[data-theme='dark'] .sidebar nav > a.create-nav.active { background: #5266b8; color: white; }
 }

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useStore } from './useStore';
 import { Modal } from './UI';
+import Icon from './Icon';
+import { groupReactions } from './reactions';
 
 /** Cambia únicamente el mensaje seleccionado; el servidor comprueba sus participantes. */
 export default function MessageActions({ message: m, onReply }) {
@@ -13,11 +15,11 @@ export default function MessageActions({ message: m, onReply }) {
   if (m.unsent || (mode === 'supabase' && !Object.hasOwn(m, 'reactions'))) return null;
   return <>
     <div className="message-actions">
-      <button type="button" aria-label="Reaccionar al mensaje" disabled={saving} onClick={() => setPanel('emoji')}>☺</button>
-      <button type="button" aria-label="Responder al mensaje" disabled={saving} onClick={() => onReply(m)}>↩</button>
-      <button type="button" aria-label="Más opciones del mensaje" disabled={saving} onClick={() => setPanel('menu')}>⋯</button>
+      <button type="button" aria-label="Reaccionar al mensaje" disabled={saving} onClick={() => setPanel('emoji')}><Icon name="smile" size={18} /></button>
+      <button type="button" aria-label="Responder al mensaje" disabled={saving} onClick={() => onReply(m)}><Icon name="reply" size={18} /></button>
+      <button type="button" aria-label="Más opciones del mensaje" disabled={saving} onClick={() => setPanel('menu')}><Icon name="more" size={18} /></button>
     </div>
-    {Object.keys(m.reactions || {}).length > 0 && <div className="message-reactions" aria-label="Reacciones">{Object.entries(m.reactions).map(([id, emoji]) => <span key={id} title={data.users.find(u => u.id === id)?.username}>{emoji}</span>)}</div>}
+    {groupReactions(m.reactions).length > 0 && <div className="message-reactions" aria-label="Reacciones">{groupReactions(m.reactions).map(({emoji, users}) => <button type="button" key={emoji} disabled={saving} aria-label={`${emoji}: ${users.length} reacciones`} aria-pressed={users.includes(me.id)} title={users.map(id => data.users.find(u => u.id === id)?.username || 'Usuario').join(', ')} onClick={() => change({reactions:{...m.reactions,[me.id]:users.includes(me.id) ? '' : emoji}})}>{emoji}<span>{users.length}</span></button>)}</div>}
     {panel && <Modal title={panel === 'emoji' ? 'Reaccionar' : panel === 'forward' ? 'Reenviar mensaje' : panel === 'unsend' ? '¿Anular envío?' : 'Opciones del mensaje'} close={() => setPanel('')}>
       {panel === 'emoji' && <div className="button-row">{['❤️','😂','😮','😢','👏','🔥'].map(emoji => <button type="button" key={emoji} disabled={saving} aria-label={`Reaccionar ${emoji}`} onClick={() => change({reactions: {...m.reactions, [me.id]: m.reactions?.[me.id] === emoji ? '' : emoji}})}>{emoji}</button>)}</div>}
       {panel === 'menu' && <div className="message-menu">
