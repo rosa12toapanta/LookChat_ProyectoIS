@@ -1,4 +1,5 @@
 import ContactSettings from "./ContactSettings";
+import { conversationPeople } from './socialLists';
 import MessageActions from "./MessageActions";
 import { isMessageNotice, noticeMatches } from "./notificationRules";
 import { useEffect, useRef, useState } from "react";
@@ -21,14 +22,7 @@ export function Messages() {
     id = params.get("usuario");
   const nearBottom = useRef(true);
   const previousChat = useRef(null);
-  const people = data.users.filter(
-    (u) =>
-      u.id !== me.id &&
-      !u.suspended &&
-      !me.blocked.includes(u.id) &&
-      !u.blocked.includes(me.id) &&
-      u.username.includes(search.toLowerCase()),
-  );
+  const people = conversationPeople(data, me, search);
   const user =
     people.find((u) => u.id === id) ||
     data.users.find(
@@ -117,7 +111,7 @@ export function Messages() {
                 <Avatar user={u} />
                 <span>
                   <strong>{u.username}</strong>
-                  <small>{last?.text || "Inicia una conversación"}</small>
+                  <small>{last?.unsent ? 'Mensaje anulado' : last?.text || "Inicia una conversación"}</small>
                 </span>
               </button>
             );

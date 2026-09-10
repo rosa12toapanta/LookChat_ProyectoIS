@@ -1,3 +1,4 @@
+import CommentThread from "./CommentThread";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "./useStore";
@@ -150,6 +151,8 @@ export function Post({ post }) {
   const [comments, setComments] = useState(false),
     [menu, setMenu] = useState(false),
     [modal, setModal] = useState(null);
+  const [reply, setReply] = useState(null);
+  const commentInput = useRef(null);
   const author = data.users.find((u) => u.id === post.userId);
   // Alterna una reacción o guardado sin duplicar usuarios en la colección.
   function toggle(field) {
@@ -174,12 +177,12 @@ export function Post({ post }) {
       await update((d) => {
         d.posts
           .find((p) => p.id === post.id)
-          .comments.push({ id: crypto.randomUUID(), userId: me.id, text });
+          .comments.push({ id: crypto.randomUUID(), userId: me.id, text, parentId: reply?.id || null, date:new Date().toISOString(), likes:[] });
         notify(d, post.userId, "comentó tu publicación.", post.id);
         return d;
       })
     )
-      form.reset();
+      { form.reset(); setReply(null); setComments(true); }
   }
   // Registra un reporte sin duplicar solicitudes de revisión pendientes.
   async function report(e) {
@@ -339,45 +342,14 @@ export function Post({ post }) {
             {post.comments.length === 0 && (
               <p className="muted">Sé la primera persona en comentar.</p>
             )}
-            {post.comments.map((c) => {
-              const u = data.users.find((u) => u.id === c.userId);
-              if (
-                !u ||
-                u.suspended ||
-                me.blocked.includes(u.id) ||
-                u.blocked.includes(me.id)
-              )
-                return null;
-              return (
-                <div key={c.id} className="comment">
-                  <p>
-                    <Link to={`/perfil/${u?.username}`}>
-                      <strong>{u?.username}</strong>
-                    </Link>{" "}
-                    <RichText text={c.text} />
-                  </p>
-                  {(c.userId === me.id || post.userId === me.id) && (
-                    <button
-                      className="text-button"
-                      aria-label="Eliminar comentario"
-                      onClick={() =>
-                        update((d) => {
-                          const p = d.posts.find((p) => p.id === post.id);
-                          p.comments = p.comments.filter((x) => x.id !== c.id);
-                          return d;
-                        })
-                      }
-                    >
-                      ×
-                    </button>
-                  )}
-                </div>
-              );
-            })}
+            <CommentThread post={post} onReply={c=>{setReply(c);commentInput.current?.focus();}} />
           </div>
         )}
-        <form className="comment-form" onSubmit={comment}>
+        {reply && <div className="comment-reply-label">Respondiendo a @{data.users.find(u=>u.id===reply.userId)?.username}<button type="button" aria-label="Cancelar respuesta" onClick={()=>setReply(null)}>×</button></div>}
+        <form className="comment-form" onSubmit={comment} autoComplete="off">
           <input
+            ref={commentInput}
+            autoComplete="off"
             name="comment"
             aria-label="Añade un comentario"
             placeholder="Añade un comentario…"

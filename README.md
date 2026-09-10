@@ -81,3 +81,8 @@ El canal de actividad ahora utiliza VITE_API_URL también en producción. Confir
 
 ## Ajustes de interfaz del chat
 El panel ocupa la altura disponible y desplaza únicamente su historial. El menú lateral reserva su ancho al expandirse. Las acciones aparecen al señalar la fila o enfocar sus controles; en dispositivos sin hover permanecen accesibles. Las reacciones se agrupan por emoji con contador. Los temas utilizan neutros e índigo. Verificación visual local: escritorio 1280×720, móvil 390×740 y espacio reducido 640×360; 35 pruebas automáticas aprobadas. No se han enviado mensajes de prueba a cuentas reales.
+
+## Conversaciones reales y comentarios en hilos
+La bandeja muestra solo contactos con historial y ordena por actividad; buscar permite iniciar conversaciones nuevas. La franja del inicio muestra seguidos con publicaciones y deja de presentar todas las cuentas recién creadas como recomendaciones. Se retiró el botón de tres puntos bajo el logo. Las reacciones flotan fuera de la burbuja.
+La migración `20260911_comment_threads.sql` se ejecutó correctamente en Supabase. Añade referencias entre comentarios, Me gusta y fecha en la respuesta del servidor. Las pruebas comprueban respuestas, rechazo de padres inexistentes, Me gusta sin duplicados y conservación de hijos al eliminar el padre. El frontend permite desplegar respuestas; ambos servicios deben desplegarse desde el nuevo commit para aceptar las operaciones nuevas.
+Validación: 36 pruebas Node aprobadas, lint sin incidencias, compilación frontend y C# correctas. La publicación automática de Cloudflare/Render se verifica por separado; push no equivale a despliegue confirmado.

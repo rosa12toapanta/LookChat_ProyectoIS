@@ -1,3 +1,4 @@
+import { inspiringPeople } from "./socialLists";
 import ComposerText from "./ComposerText";
 import { useState } from "react";
 import {
@@ -37,21 +38,14 @@ export function Feed() {
         <div>
           <div className="community-strip">
             <div className="community-title">
-              PERSONAS QUE TE INSPIRAN{" "}
+              PUBLICACIONES DE TUS SEGUIDOS{" "}
               <Link to="/buscar">
                 Descubrir <Icon name="arrow" size={14} />
               </Link>
             </div>
             <div className="people-strip">
-              {data.users
-                .filter(
-                  (u) =>
-                    u.role !== "admin" &&
-                    !u.suspended &&
-                    !me.blocked.includes(u.id) &&
-                    !u.blocked.includes(me.id),
-                )
-                .map((u) => (
+              {!inspiringPeople(data, me).length && <p className="muted">Aquí aparecerán tus seguidos cuando compartan publicaciones.</p>}
+              {inspiringPeople(data, me).map((u) => (
                   <Link to={`/perfil/${u.username}`} key={u.id}>
                     <div className="avatar-ring">
                       <Avatar user={u} size="large" />

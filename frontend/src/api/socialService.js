@@ -74,7 +74,11 @@ export function socialOperations(before, after, actor) {
         ops.push({ kind: p[field].includes(actor) ? yes : no, postId: p.id });
     }
     for (const c of added(previous.comments, p.comments))
-      ops.push({ kind: "comment", postId: p.id, text: c.text });
+      ops.push({ kind: "comment", postId: p.id, text: c.text, parentId: c.parentId || null });
+    for (const c of p.comments) {
+      const oldComment = previous.comments.find(x => x.id === c.id);
+      if (oldComment && !!c.likes?.includes(actor) !== !!oldComment.likes?.includes(actor)) ops.push({kind:c.likes?.includes(actor) ? 'comment_like' : 'comment_unlike',postId:p.id,id:c.id});
+    }
     for (const c of added(p.comments, previous.comments))
       ops.push({ kind: "delete_comment", postId: p.id, id: c.id });
   }

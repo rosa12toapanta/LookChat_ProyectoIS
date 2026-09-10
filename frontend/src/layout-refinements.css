@@ -15,6 +15,7 @@
 .message-list { min-height: 0; overscroll-behavior: contain; scrollbar-gutter: stable; padding-top: 30px; }
 .message-list > * { flex-shrink: 0; }
 .message-row { width: 100%; display: flex; position: relative; padding-top: 16px; }
+.message-row:has(.message-reactions) { padding-bottom: 18px; }
 .message-row.own-row { justify-content: flex-end; }
 .bubble { position: relative; max-width: min(80%, 620px); }
 .bubble p { white-space: pre-wrap; }
@@ -22,7 +23,7 @@
 .message-actions button { display: grid; place-items: center; border: 0; min-width: 34px; min-height: 34px; }
 .message-actions button:hover { background: var(--soft); }
 .message-row:hover .message-actions, .message-row:focus-within .message-actions { opacity: 1; pointer-events: auto; }
-.message-reactions { flex-wrap: wrap; }
+.message-reactions { position: absolute; bottom: -17px; right: 10px; margin: 0; flex-wrap: wrap; z-index: 1; max-width: calc(100% - 20px); }
 .message-reactions button { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border: 1px solid #8998ba55; border-radius: 16px; background: #ffffffd9; color: #36445e; font-size: 13px; }
 .message-reactions button[aria-pressed=true] { border-color: #667cc9; box-shadow: 0 0 0 1px #667cc933; }
 .message-form textarea { min-height: 44px; height: 44px; max-height: 120px; min-width: 0; padding: 10px 12px; }
@@ -51,6 +52,17 @@
   .message-form { padding: 8px; }
 }
 /* Pantallas táctiles: las acciones quedan disponibles sin depender del cursor. */
+.comment-line { display: flex; gap: 10px; align-items: flex-start; }
+.comment-line .avatar { width: 32px; height: 32px; }
+.comment-copy { min-width: 0; flex: 1; }
+.comment-copy p { overflow-wrap: anywhere; font-size: 13px; }
+.comment-meta { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; margin-top: 6px; align-items: center; }
+.comment-meta button { font-weight: 600; padding: 4px 0; }
+.comment-node { padding: 12px 0; }
+.comment-expand { color: var(--muted); font-size: 12px; padding: 10px 0 0 42px; }
+.comment-children { margin-left: 32px; border-left: 1px solid var(--border); padding-left: 10px; }
+.flat-replies { margin-left: 0; }
+.comment-reply-label { display: flex; justify-content: space-between; padding: 8px 12px; font-size: 12px; background: var(--soft); }
 @media (hover: none) {
   .message-actions { position: static; opacity: 1; pointer-events: auto; width: fit-content; margin-top: 8px; box-shadow: none; }
 }

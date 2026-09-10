@@ -58,7 +58,6 @@ function Layout() {
       dismissNotice,
     } = useStore(),
     [switcher, setSwitcher] = useState(false);
-  const [menuPinned, setMenuPinned] = useState(false);
   const location = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -99,21 +98,11 @@ function Layout() {
       <a className="skip-link" href="#contenido">
         Saltar al contenido
       </a>
-      <aside className={`sidebar ${menuPinned ? "sidebar-pinned" : ""}`}>
+      <aside className="sidebar">
         <Link to="/" className="wordmark">
           lookchat<span>.</span>
         </Link>
         <span className="sidebar-caption">COMPARTE TU MUNDO</span>
-        <button
-          className="sidebar-toggle icon-button"
-          aria-label={
-            menuPinned ? "Dejar de fijar menú" : "Mantener menú abierto"
-          }
-          aria-pressed={menuPinned}
-          onClick={() => setMenuPinned(!menuPinned)}
-        >
-          <Icon name="more" />
-        </button>
         <nav aria-label="Navegación principal">
           {nav.map(([path, icon, label]) => (
             <NavLink key={path} to={path} end={path === "/"} aria-label={label}>

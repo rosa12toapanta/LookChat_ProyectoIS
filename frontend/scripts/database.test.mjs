@@ -47,6 +47,8 @@ test("BD: migración, privacidad, solicitudes, mensajes, roles y persistencia en
     await db.exec(await readFile(new URL('../../supabase/migrations/20260910_conversations.sql', import.meta.url), 'utf8'));
     await db.exec("alter table public.mensajes add constraint mensajes_contenido_no_vacio check (length(trim(contenido)) > 0)");
     await db.exec(await readFile(new URL('../../supabase/migrations/20260910_unsend_constraint.sql', import.meta.url), 'utf8'));
+    await db.exec(await readFile(new URL('../../supabase/migrations/20260911_comment_threads.sql', import.meta.url), 'utf8'));
+    await db.exec(await readFile(new URL('../../supabase/migrations/20260911_comment_threads.sql', import.meta.url), 'utf8'));
     const a = "00000000-0000-4000-8000-000000000001",
       b = "00000000-0000-4000-8000-000000000002";
     for (const [id, username] of [
@@ -115,6 +117,16 @@ test("BD: migración, privacidad, solicitudes, mensajes, roles y persistencia en
     assert.equal(state.posts[0].likes.length, 1);
     assert.equal(state.posts[0].saved.length, 1);
     assert.equal(state.posts[0].comments[0].text, "¡Hola!");
+    const parentId=state.posts[0].comments[0].id;
+    await mutate([{kind:'comment',postId,text:'Respuesta de prueba',parentId}]);
+    await mutate([{kind:'comment_like',postId,id:parentId},{kind:'comment_like',postId,id:parentId}]);
+    let thread=(await snapshot()).posts[0].comments;
+    assert.equal(thread.at(-1).parentId,parentId);
+    assert.deepEqual(thread[0].likes,[a]);
+    await assert.rejects(mutate([{kind:'comment',postId,text:'Respuesta inválida',parentId:'999999'}]),/No puedes responder/);
+    await mutate([{kind:'delete_comment',postId,id:parentId}]);
+    thread=(await snapshot()).posts[0].comments;
+    assert.equal(thread[0].parentId,null);
     assert.equal(state.messages.length, 1);
     const messageId = state.messages[0].id;
     await mutate([{kind:'message_react',id:messageId,emoji:'❤️'},{kind:'message_pin',id:messageId,value:true}]);
