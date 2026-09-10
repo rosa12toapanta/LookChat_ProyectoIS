@@ -1,3 +1,4 @@
+import ChatComposer from './ChatComposer';
 import ContactSettings from "./ContactSettings";
 import { conversationPeople } from './socialLists';
 import MessageActions from "./MessageActions";
@@ -16,7 +17,6 @@ export function Messages() {
     [params, setParams] = useSearchParams(),
     [search, setSearch] = useState("");
   const [reply, setReply] = useState(null);
-  const [draft, setDraft] = useState('');
   const reading = useRef('');
   const end = useRef(null),
     id = params.get("usuario");
@@ -48,29 +48,17 @@ export function Messages() {
     reading.current = unreadIds;
     update(d => { d.notifications.filter(n => unreadIds.split(',').includes(n.id)).slice(0,100).forEach(n => { n.read=true; }); return d; });
   }, [unreadIds, saving, id, user, update]);
-  useEffect(() => { setReply(null); setDraft(''); }, [id]);
+  useEffect(() => { setReply(null); }, [id]);
   // Guarda el mensaje y limpia el borrador solo cuando se confirma la operación.
-  async function send(e) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const text = draft.trim();
-    if (!text || !user) return;
+  async function send(content) {
+    if (!user) return false;
     nearBottom.current = true;
-    if (
-      await update((d) => {
-        d.messages.push({
-          id: crypto.randomUUID(),
-          from: me.id,
-          to: id,
-          text,
-          date: new Date().toISOString(),
-          replyTo: reply?.id || null,
-        });
-        notify(d, id, "te envió un mensaje.");
-        return d;
-      })
-    )
-      { form.reset(); setDraft(''); setReply(null); }
+    const ok = await update(d => {
+      d.messages.push({id:crypto.randomUUID(),from:me.id,to:id,...content,date:new Date().toISOString(),replyTo:reply?.id || null,reactions:{}});
+      notify(d,id,"te envió un mensaje.");return d;
+    });
+    if(ok)setReply(null);
+    return ok;
   }
   return (
     <>
@@ -143,7 +131,10 @@ export function Messages() {
                   >
                     {m.replyTo && <blockquote>{messages.find(x => x.id === m.replyTo)?.unsent ? 'Mensaje anulado' : messages.find(x => x.id === m.replyTo)?.text || 'Mensaje no disponible'}</blockquote>}
                     {m.pinned && <small>Fijado</small>}
-                    <p>{m.unsent ? 'Mensaje anulado' : m.text}</p>
+                    {!m.unsent && m.media && <div className="message-media">
+                      {m.mediaType === 'image' ? <a href={m.media} target="_blank" rel="noreferrer"><img src={m.media} alt={m.text || 'Imagen enviada'}/></a> : m.mediaType === 'video' ? <video controls preload="metadata" src={m.media}/> : m.mediaType === 'audio' ? <audio controls preload="metadata" src={m.media}/> : m.mediaType === 'sticker' ? <span className="chat-sticker" role="img" aria-label="Sticker">{m.media}</span> : null}
+                    </div>}
+                    {(m.unsent || !m.media || !['Imagen','Video','Nota de voz','Sticker'].includes(m.text)) && <p>{m.unsent ? 'Mensaje anulado' : m.text}</p>}
                     {m.postId && (
                       <Link to={`/publicacion/${m.postId}`}>
                         Ver publicación compartida →
@@ -168,23 +159,8 @@ export function Messages() {
                 <div ref={end} />
               </div>
               {reply && <div className="reply-preview">Respondiendo: {reply.text}<button type="button" aria-label="Cancelar respuesta" onClick={() => setReply(null)}>×</button></div>}
-              <form className="message-form" onSubmit={send} autoComplete="off">
-                <textarea
-                  aria-label="Escribe un mensaje"
-                  name="message"
-                  autoComplete="off"
-                  rows={1}
-                  value={draft}
-                  onChange={e => setDraft(e.target.value)}
-                  onKeyDown={e => { if(e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if(!saving) e.currentTarget.form.requestSubmit(); } }}
-                  placeholder="Escribe un mensaje…"
-                  required
-                  maxLength={2000}
-                />
-                <button className="primary" aria-label="Enviar mensaje" disabled={saving || !draft.trim()}>
-                  <Icon name="send" size={20} />
-                </button>
-              </form>
+              <ChatComposer key={id} onSend={send} saving={saving} mediaEnabled={mode === 'demo' || data.messageMedia === true}/>
+
             </>
           ) : (
             <Empty

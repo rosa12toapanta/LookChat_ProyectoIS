@@ -67,3 +67,32 @@
   .message-actions { position: static; opacity: 1; pointer-events: auto; width: fit-content; margin-top: 8px; box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) { .message-actions { transition: none; } }
+.chat-composer { flex:0 0 auto; min-width:0; border-top:1px solid var(--border,#dce1ed); }
+.chat-composer .message-form { border-top:0; gap:8px; align-items:center; padding:14px; }
+.chat-composer .message-form textarea { min-width:0; flex:1; width:0; resize:none; }
+.composer-tools { display:flex; gap:2px; }
+.message-form .composer-tool { display:grid; place-items:center; flex:none; width:36px; height:40px; padding:5px; border:0; background:transparent; color:inherit; }
+.emoji-picker { min-width:0; }
+.emoji-picker input { width:100%; }
+.emoji-categories { display:flex; gap:6px; margin:12px 0; flex-wrap:wrap; }
+.emoji-categories button { padding:8px 12px; font-size:22px; }
+.emoji-categories button[aria-pressed=true] { background:var(--sage,#dfe4f8); }
+.emoji-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(42px,1fr)); max-height:280px; overflow:auto; gap:3px; }
+.emoji-grid button { border:0; background:transparent; font-size:29px; padding:6px; min-width:0; }
+.emoji-grid button:hover { background:var(--sage,#dfe4f8); border-radius:9px; }
+.message-media img,.message-media video { display:block; max-width:100%; max-height:360px; border-radius:12px; object-fit:contain; }
+.message-media audio { display:block; width:280px; max-width:100%; }
+.chat-sticker { display:block; font-size:72px; line-height:1.2; padding:8px; }
+.attachment-preview { display:flex; align-items:center; gap:10px; padding:10px 16px; min-width:0; }
+.attachment-preview img,.attachment-preview video { max-width:120px; max-height:100px; object-fit:contain; }
+.attachment-preview audio { width:230px; max-width:70%; }
+.attachment-preview span { overflow-wrap:anywhere; }
+.attachment-preview button { margin-left:auto; }
+.recording-controls { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:18px; flex-wrap:wrap; }
+.chat-composer .form-error { margin:8px 16px; }
+@media(max-width:600px) {
+ .chat-composer .message-form { flex-wrap:wrap; gap:4px; padding:8px; }
+ .chat-composer .message-form textarea { flex-basis:calc(100% - 46px); }
+ .composer-tools { margin-left:36px; flex:1; }
+ .message-media audio { width:210px; }
+}

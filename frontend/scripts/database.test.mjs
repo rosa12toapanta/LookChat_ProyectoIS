@@ -49,6 +49,7 @@ test("BD: migración, privacidad, solicitudes, mensajes, roles y persistencia en
     await db.exec(await readFile(new URL('../../supabase/migrations/20260910_unsend_constraint.sql', import.meta.url), 'utf8'));
     await db.exec(await readFile(new URL('../../supabase/migrations/20260911_comment_threads.sql', import.meta.url), 'utf8'));
     await db.exec(await readFile(new URL('../../supabase/migrations/20260911_comment_threads.sql', import.meta.url), 'utf8'));
+    for(let i=0;i<2;i++) await db.exec(await readFile(new URL('../../supabase/migrations/20260912_message_media.sql', import.meta.url), 'utf8'));
     const a = "00000000-0000-4000-8000-000000000001",
       b = "00000000-0000-4000-8000-000000000002";
     for (const [id, username] of [
@@ -156,6 +157,35 @@ test("BD: migración, privacidad, solicitudes, mensajes, roles y persistencia en
     state = await snapshot();
     assert.equal(state.posts[0].saved.length, 0);
     assert.ok(state.notifications.length >= 3);
+    // Adjuntos: persistencia, privacidad, reenvío validado y anulación.
+    assert.equal(state.messageMedia,true);
+    const mediaPath=`${a}/10000000-0000-4000-8000-000000000001.png`;
+    await db.exec('reset role');
+    await db.query("insert into storage.objects(name,bucket_id) values($1,'lookchat-media')",[mediaPath]);
+    await as(a);
+    await mutate([{kind:'message',target:b,text:'Imagen',media:mediaPath,mediaType:'image'}]);
+    const imageMessage=(await snapshot()).messages.at(-1);
+    assert.equal(imageMessage.media,mediaPath);
+    const stranger='00000000-0000-4000-8000-000000000003';
+    await db.exec('reset role');
+    await db.query("insert into auth.users(id,email,raw_user_meta_data) values($1,'extra@example.test',$2)",[stranger,JSON.stringify({nombre_usuario:'extra',nombre_completo:'Extra'})]);
+    await as(stranger);
+    assert.equal((await db.query('select public.lc_media_allowed($1) as allowed',[mediaPath])).rows[0].allowed,false);
+    await assert.rejects(mutate([{kind:'message',target:a,text:'Reenviado',forwardId:imageMessage.id}]),/No puedes reenviar/);
+    await as(b);
+    assert.equal((await db.query('select public.lc_media_allowed($1) as allowed',[mediaPath])).rows[0].allowed,true);
+    await assert.rejects(mutate([{kind:'message',target:a,text:'Imagen',media:mediaPath,mediaType:'image'}]),/no te pertenece/);
+    await mutate([{kind:'message',target:a,text:'Reenviado',forwardId:imageMessage.id}]);
+    assert.equal((await snapshot()).messages.at(-1).media,mediaPath);
+    const forwardMessage=(await snapshot()).messages.at(-1);
+    await mutate([{kind:'message_unsend',id:forwardMessage.id}]);
+    await assert.rejects(mutate([{kind:'message',target:a,text:'Reenviado',forwardId:forwardMessage.id}]),/No puedes reenviar/);
+    await mutate([{kind:'message',target:a,text:'Sticker',media:'🥰',mediaType:'sticker'}]);
+    assert.equal((await snapshot()).messages.at(-1).media,'🥰');
+    await as(a);
+    await mutate([{kind:'message_unsend',id:imageMessage.id}]);
+    await as(b);
+    assert.equal((await db.query('select public.lc_media_allowed($1) as allowed',[mediaPath])).rows[0].allowed,false);
     await mutate([{ kind: "block", target: a }]);
     await as(a);
     assert.equal((await snapshot()).posts.length, 0);

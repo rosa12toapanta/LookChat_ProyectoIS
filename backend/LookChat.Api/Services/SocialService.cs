@@ -20,7 +20,7 @@ public sealed class SocialService(SupabaseGateway gateway)
         foreach(var op in body.GetProperty("operations").EnumerateArray())
         {
             var kind=op.GetProperty("kind").GetString();
-            var path=kind=="profile" ? OperationValidator.Text(op,"avatar",200) : kind=="post" ? OperationValidator.Text(op,"media",200) : "";
+            var path=kind=="profile" ? OperationValidator.Text(op,"avatar",200) : (kind=="post" || kind=="message" && OperationValidator.Text(op,"mediaType",10)!="sticker" && OperationValidator.Text(op,"forwardId",20)=="") ? OperationValidator.Text(op,"media",200) : "";
             if(path.Length>0) await gateway.Send(HttpMethod.Post,$"storage/v1/object/sign/lookchat-media/{MediaService.EncodePath(path)}",token,JsonContent.Create(new{expiresIn=1}),ct);
         }
         await gateway.Rpc("lc_mutate",body,token,ct);
@@ -56,7 +56,7 @@ public sealed class SocialService(SupabaseGateway gateway)
             }
             if(kind=="read" && !state.GetProperty("notifications").EnumerateArray().Any(n=>n.GetProperty("id").GetString()==op.GetProperty("id").GetString() && n.GetProperty("to").GetString()==actor)) Denied("Notificación no disponible.");
             if(kind=="profile" && users.Any(u=>u.Key!=actor && string.Equals(u.Value.GetProperty("username").GetString(),op.GetProperty("username").GetString(),StringComparison.OrdinalIgnoreCase))) throw new ApiException(409,"duplicate_username","Este nombre de usuario ya está ocupado.");
-            var media=kind=="profile" ? OperationValidator.Text(op,"avatar",200) : kind=="post" ? OperationValidator.Text(op,"media",200) : "";
+            var media=kind=="profile" ? OperationValidator.Text(op,"avatar",200) : (kind=="post" || kind=="message" && OperationValidator.Text(op,"mediaType",10)!="sticker" && OperationValidator.Text(op,"forwardId",20)=="") ? OperationValidator.Text(op,"media",200) : "";
             if(media.Length>0) MediaService.RequireOwnedPath(media,actor);
         }
     }

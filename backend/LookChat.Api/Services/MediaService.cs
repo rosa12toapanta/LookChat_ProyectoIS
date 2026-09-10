@@ -10,7 +10,7 @@ public sealed class MediaService(SupabaseGateway gateway,SocialService social,IC
     public const int MaximumBytes=2_097_152;
     public async Task<string> Upload(Stream stream,string mime,string purpose,string actor,string token,CancellationToken ct)
     {
-        if(purpose is not ("post" or "avatar")) throw new ApiException(400,"invalid_media","Uso del archivo inválido.");
+        if(purpose is not ("post" or "avatar" or "message")) throw new ApiException(400,"invalid_media","Uso del archivo inválido.");
         await social.Load(token,ct);
         var limit=purpose=="avatar" ? 524288 : MaximumBytes;
         using var memory=new MemoryStream();var buffer=new byte[81920];int read;
@@ -34,7 +34,7 @@ public sealed class MediaService(SupabaseGateway gateway,SocialService social,IC
     }
     public static string EncodePath(string? path)
     {
-        if(path is null || !Regex.IsMatch(path,@"^[0-9a-fA-F-]{36}/[0-9a-fA-F-]{36}\.(jpg|png|webp|gif|mp4|webm)$") || !Guid.TryParse(path.Split('/')[0],out _)) throw new ApiException(400,"invalid_path","Ruta de archivo inválida.");
+        if(path is null || !Regex.IsMatch(path,@"^[0-9a-fA-F-]{36}/[0-9a-fA-F-]{36}\.(jpg|png|webp|gif|mp4|webm|m4a|ogg)$") || !Guid.TryParse(path.Split('/')[0],out _)) throw new ApiException(400,"invalid_path","Ruta de archivo inválida.");
         return string.Join('/',path.Split('/').Select(Uri.EscapeDataString));
     }
     public static void RequireOwnedPath(string path,string actor)
@@ -55,6 +55,9 @@ public sealed class MediaService(SupabaseGateway gateway,SocialService social,IC
             "image/webp" when At(0,4)=="RIFF" && At(8,4)=="WEBP"=>"webp",
             "video/mp4" when purpose!="avatar" && At(4,4)=="ftyp"=>"mp4",
             "video/webm" when purpose!="avatar" && Starts(0x1a,0x45,0xdf,0xa3)=>"webm",
+            "audio/webm" when purpose=="message" && Starts(0x1a,0x45,0xdf,0xa3)=>"webm",
+            "audio/mp4" when purpose=="message" && At(4,4)=="ftyp"=>"m4a",
+            "audio/ogg" when purpose=="message" && At(0,4)=="OggS"=>"ogg",
             _=>null
         };
         return extension ?? throw new ApiException(400,"invalid_media","El contenido no coincide con una imagen o video permitido.");

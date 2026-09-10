@@ -89,6 +89,9 @@ export function socialOperations(before, after, actor) {
       text: m.text,
       postId: m.postId || null,
       replyTo: m.replyTo || null,
+      media: m.forwardId ? "" : m.media || "",
+      mediaType: m.mediaType || "text",
+      forwardId: m.forwardId || null,
     });
   for (const m of after.messages) {
     const oldMessage = before.messages.find(x => x.id === m.id);
@@ -162,6 +165,9 @@ export function createSocialService(client) {
       "image/gif": "gif",
       "video/mp4": "mp4",
       "video/webm": "webm",
+      "audio/webm": "webm",
+      "audio/mp4": "m4a",
+      "audio/ogg": "ogg",
     }[blob.type];
     if (!ext || blob.size > 2097152)
       throw new Error("El archivo debe ser una imagen o video de hasta 2 MB.");
@@ -194,6 +200,7 @@ export function createSocialService(client) {
         ...data.users.map(async (u) => {
           u.avatar = await present(u.avatar);
         }),
+        ...data.messages.map(async m => { if (m.mediaType !== "sticker") m.media = await present(m.media); }),
         ...data.posts.map(async (p) => {
           p.media = await present(p.media);
         }),
@@ -203,6 +210,7 @@ export function createSocialService(client) {
     async save(before, after, actor) {
       const operations = socialOperations(before, after, actor);
       for (const op of operations) {
+        if (op.kind === "message" && op.mediaType !== "sticker" && !op.forwardId) op.media = await upload(op.media, actor, "message");
         if (op.kind === "post") op.media = await upload(op.media, actor);
         if (op.kind === "profile") op.avatar = await upload(op.avatar, actor, "avatar");
       }

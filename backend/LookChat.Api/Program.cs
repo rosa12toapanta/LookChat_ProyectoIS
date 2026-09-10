@@ -46,7 +46,7 @@ app.Use(async (context, next) =>
 });
 app.UseCors();
 app.UseRateLimiter();
-app.MapGet("/api/health", () => Results.Ok(new { status = "ok", service = "LookChat.Api" }));
+app.MapGet("/api/health", () => Results.Ok(new { status = "ok", service = "LookChat.Api", release = "chat-media-v1" }));
 var api = app.MapGroup("/api");
 // Auth verifica el token contra el proyecto configurado; nunca se confía en un JWT simplemente decodificado.
 api.AddEndpointFilter(async (context, next) =>

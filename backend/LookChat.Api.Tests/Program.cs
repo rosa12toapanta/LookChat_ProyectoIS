@@ -42,7 +42,13 @@ foreach(var command in new[]{new{kind="delete_post",postId=(string?)"1",target=(
     catch(ApiException e){Assert(e.Status==403,"Debe rechazar permisos ajenos");}
 }
 Assert(MediaService.ValidateBytes([137,80,78,71,13,10,26,10],"image/png","avatar")=="png","Firma PNG rechazada");
+Assert(MediaService.ValidateBytes([0x1a,0x45,0xdf,0xa3],"audio/webm","message")=="webm","Audio WebM rechazado");
+Assert(MediaService.ValidateBytes([79,103,103,83],"audio/ogg","message")=="ogg","Audio Ogg rechazado");
+Assert(MediaService.ValidateBytes([0,0,0,12,102,116,121,112],"audio/mp4","message")=="m4a","Audio MP4 rechazado");
+OperationValidator.Validate(Json(JsonSerializer.Serialize(new{operations=new[]{new{kind="message",target=other,text="Sticker",mediaType="sticker",media="🥰"}}})));
 foreach(var action in new Action[]{
+    ()=>MediaService.ValidateBytes([0x1a,0x45,0xdf,0xa3],"audio/webm","post"),
+    ()=>OperationValidator.Validate(Json(JsonSerializer.Serialize(new{operations=new[]{new{kind="message",target=other,text="Archivo",mediaType="image",media=""}}}))),
     ()=>MediaService.ValidateBytes([1,2,3],"image/png","post"),
     ()=>MediaService.ValidateBytes([0x1a,0x45,0xdf,0xa3],"video/webm","avatar"),
     ()=>MediaService.RequireOwnedPath($"{other}/{Guid.NewGuid()}.png",actor),

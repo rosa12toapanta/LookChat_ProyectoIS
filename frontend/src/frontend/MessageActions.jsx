@@ -30,7 +30,7 @@ export default function MessageActions({ message: m, onReply }) {
       </div>}
       {panel === 'unsend' && <><p>El contenido dejará de estar disponible para ambos participantes.</p><button type="button" className="primary" disabled={saving} onClick={() => change({unsent:true,text:'',postId:null,pinned:false,reactions:{}})}>Anular envío</button></>}
       {panel === 'forward' && <div className="message-menu">{data.users.filter(u => u.id !== me.id && !u.suspended && !me.blocked.includes(u.id) && !u.blocked.includes(me.id)).map(u => <button type="button" key={u.id} disabled={saving} onClick={async () => {
-        if (await update(d => { d.messages.push({id:crypto.randomUUID(),from:me.id,to:u.id,text:m.text,postId:m.postId || null,date:new Date().toISOString()}); return d; })) { setPanel(''); setNotice('Mensaje reenviado.'); }
+        if (await update(d => { d.messages.push({id:crypto.randomUUID(),from:me.id,to:u.id,text:m.text,postId:m.postId || null,media:m.media || '',mediaType:m.mediaType || 'text',forwardId:m.id,date:new Date().toISOString()}); return d; })) { setPanel(''); setNotice('Mensaje reenviado.'); }
       }}>Reenviar a @{u.username}</button>)}</div>}
     </Modal>}
   </>;

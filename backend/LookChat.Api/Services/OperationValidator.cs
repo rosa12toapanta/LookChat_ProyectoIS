@@ -56,6 +56,12 @@ public static class OperationValidator
             {
                 if(op.TryGetProperty("replyTo",out var reply) && reply.ValueKind!=JsonValueKind.Null) PositiveId(op,"replyTo");
                 Text(op,"text",2000,true);
+                if(op.TryGetProperty("forwardId",out var forward) && forward.ValueKind!=JsonValueKind.Null) PositiveId(op,"forwardId");
+                var mediaType=Text(op,"mediaType",10); var media=Text(op,"media",200);
+                if(mediaType is not ("" or "text" or "image" or "video" or "audio" or "sticker")) Fail("Tipo de mensaje inválido.");
+                if(mediaType is "" or "text") { if(media.Length>0) Fail("El mensaje de texto no admite archivo."); }
+                else if(media.Length==0 && (!op.TryGetProperty("forwardId",out var source) || source.ValueKind==JsonValueKind.Null)) Fail("Falta el archivo del mensaje.");
+                if(mediaType=="sticker" && (media.Length>32 || media.Any(char.IsLetterOrDigit))) Fail("Sticker inválido.");
                 if(op.TryGetProperty("postId",out var post) && post.ValueKind!=JsonValueKind.Null) PositiveId(op,"postId");
             }
         }
