@@ -240,12 +240,15 @@ export function Post({ post }) {
             <small>{post.location || "LookChat"}</small>
           </span>
         </Link>
-        <span className="post-date">
+        {
+        /* <span className="post-date">
           {new Date(post.date).toLocaleDateString("es", {
             day: "numeric",
             month: "short",
           })}
-        </span>
+        </span> */
+        <span className="post-date">{tiempoRelativo(post.date)}</span>
+        }
         <div className="menu-wrap">
           <button
             className="icon-button"

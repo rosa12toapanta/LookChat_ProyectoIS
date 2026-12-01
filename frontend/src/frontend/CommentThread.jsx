@@ -28,7 +28,9 @@ function CommentNode({ comment:c, all, post, onReply, depth }) {
     <div className="comment-line"><Link to={`/perfil/${author.username}`}><Avatar user={author}/></Link>
       <div className="comment-copy"><p><Link to={`/perfil/${author.username}`}><strong>{author.username}</strong></Link> <RichText text={c.text}/></p>
         <div className="comment-meta">
-          {c.date && <time dateTime={c.date} title={new Date(c.date).toLocaleString('es')}>{new Date(c.date).toLocaleDateString('es',{day:'numeric',month:'short'})}</time>}
+          {c.date && <time dateTime={c.date} title={new Date(c.date).toLocaleString('es')}>{tiempoRelativo(c.date)}</time>
+          /* {c.date && <time dateTime={c.date} title={new Date(c.date).toLocaleString('es')}>{new Date(c.date).toLocaleDateString('es',{day:'numeric',month:'short'})}</time>} */
+          }
           {!!likes.length && <span>{likes.length} Me gusta</span>}
           {enabled && <button type="button" disabled={saving} onClick={()=>{setExpanded(true);onReply(c);}}>Responder</button>}
           {(c.userId===me.id || post.userId===me.id || me.role==='admin') && <button type="button" disabled={saving} onClick={()=>update(d=>{const p=d.posts.find(x=>x.id===post.id);p.comments=p.comments.filter(x=>x.id!==c.id);for(const item of p.comments) if(item.parentId===c.id)item.parentId=null;return d;})}>Eliminar</button>}
