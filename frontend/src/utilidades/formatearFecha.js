@@ -1,4 +1,3 @@
-
 export function tiempoRelativo(fecha) {
   const min = Math.floor((Date.now() - new Date(fecha)) / 60000)
   if (min < 1) return 'ahora'

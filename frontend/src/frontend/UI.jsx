@@ -1,4 +1,5 @@
 import CommentThread from "./CommentThread";
+import {tiempoRelativo} from "../utilidades/formatearFecha";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "./useStore";
