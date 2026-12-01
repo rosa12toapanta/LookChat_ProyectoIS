@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Avatar, RichText } from './UI';
 import Icon from './Icon';
 import { useStore } from './useStore';
+import { tiempoRelativo } from '../utilidades/formatearFecha';
 
 /** Mantiene cada respuesta bajo su padre; si se elimina el padre, se presenta como raíz. */
 export default function CommentThread({ post, onReply }) {
